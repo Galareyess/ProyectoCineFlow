@@ -1,0 +1,66 @@
+package com.proyecto.gestorcine.service;
+
+import com.proyecto.gestorcine.entity.Butaca;
+import com.proyecto.gestorcine.entity.Sala;
+import com.proyecto.gestorcine.repository.ButacaRepository;
+import com.proyecto.gestorcine.repository.SalaRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+public class SalaService {
+    private final SalaRepository repository;
+    private final ButacaRepository butacaRepository;
+
+    public SalaService(SalaRepository repository, ButacaRepository butacaRepository) {
+        this.repository = repository;
+        this.butacaRepository = butacaRepository;
+    }
+
+    public List<Sala> findAll() { return repository.findAll(); }
+
+    public Sala findById(Integer id) {
+        return repository.findById(id).orElseThrow(() -> new IllegalArgumentException("Sala no encontrada: " + id));
+    }
+
+    public Sala save(Sala sala) { return repository.save(sala); }
+
+    // --- Crear sala con sus butacas ---
+
+    @Transactional
+    public Sala crear(Sala sala, int asientosPorFila) {
+        if (asientosPorFila <= 0)
+            throw new IllegalArgumentException("asientosPorFila debe ser mayor a 0.");
+        if (sala.getCapacidad() > asientosPorFila * 26)
+            throw new IllegalArgumentException("La capacidad supera las 26 filas (A-Z).");
+
+        Sala guardada = repository.save(sala);
+
+        int restantes = guardada.getCapacidad();
+        char fila = 'A';
+        while (restantes > 0) {
+            int enFila = Math.min(asientosPorFila, restantes);
+            for (int n = 1; n <= enFila; n++) {
+                butacaRepository.save(new Butaca(guardada, fila, n));
+            }
+            restantes -= enFila;
+            fila++;
+        }
+        return guardada;
+    }
+
+    @Transactional
+    public void delete(Integer id) {
+        butacaRepository.deleteAll(butacasDeSala(id));
+        repository.deleteById(id);
+    }
+
+    // --- Butacas ---
+
+    public List<Butaca> butacasDeSala(Integer numeroSala) {
+        findById(numeroSala);
+        return butacaRepository.findBySalaNumeroSalaOrderByFilaAscNumeroAsc(numeroSala);
+    }
+}
