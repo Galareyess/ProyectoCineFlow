@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<section th:fragment="kiosko" id="Kiosko">
+
+    <h2>Kiosko</h2>
+
+    <!-- TABLA DE PRODUCTOS -->
+    <div class="tabla-contenedor">
+
+        <table>
+            <thead>
+            <tr>
+                <th>Código</th>
+                <th>Nombre</th>
+                <th>Precio</th>
+                <th>Stock</th>
+                <th>Imagen</th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <tr th:if="${#lists.isEmpty(productos)}">
+                <td colspan="6">No hay productos registrados</td>
+            </tr>
+
+            <tr th:each="producto : ${productos}">
+
+                <td th:text="${producto.codigoProducto}"></td>
+                <td th:text="${producto.nombre}"></td>
+                <td th:text="${producto.precio}"></td>
+                <td th:text="${producto.stock}"></td>
+
+                <td>
+                    <img th:if="${producto.imagen != null and !#strings.isEmpty(producto.imagen)}"
+                         th:src="@{/img/{archivo}(archivo=${producto.imagen})}"
+                         th:alt="${producto.nombre}"
+                         width="70">
+
+                    <span th:if="${producto.imagen == null or #strings.isEmpty(producto.imagen)}">
+                            Sin imagen
+                        </span>
+                </td>
+
+                <td>
+
+                    <button type="button"
+                            th:attr="hx-get=@{/admin/kiosko/{id}/editar(id=${producto.codigoProducto})}"
+                            hx-target="#contenedorEdicionProducto"
+                            hx-swap="innerHTML">
+                        Editar
+                    </button>
+
+                    <form th:attr="hx-post=@{/admin/kiosko/{id}/eliminar(id=${producto.codigoProducto})}"
+                          hx-target="#Kiosko"
+                          hx-swap="outerHTML"
+                          hx-confirm="¿Seguro que deseas eliminar este producto?">
+
+                        <button type="submit">Eliminar</button>
+
+                    </form>
+
+                    <form th:attr="hx-post=@{/admin/kiosko/{id}/descontar(id=${producto.codigoProducto})}"
+                          hx-target="#Kiosko"
+                          hx-swap="outerHTML">
+
+                        <input type="number"
+                               name="cantidad"
+                               min="1"
+                               placeholder="Cantidad"
+                               required>
+
+                        <button type="submit">Descontar stock</button>
+
+                    </form>
+
+                </td>
+
+            </tr>
+
+            </tbody>
+        </table>
+
+    </div>
+
+    <!-- CONTENEDOR PARA EDICIÓN -->
+    <div id="contenedorEdicionProducto"></div>
+
+    <!-- REGISTRAR PRODUCTO -->
+    <h3>Registrar producto</h3>
+
+    <form id="formularioRegistroProducto"
+          class="formulario-admin"
+          th:object="${producto}"
+          hx-post="/admin/kiosko"
+          hx-target="#Kiosko"
+          hx-swap="outerHTML">
+
+        <label for="nombre">Nombre:</label>
+        <input type="text" id="nombre" th:field="*{nombre}" required>
+
+        <label for="precio">Precio:</label>
+        <input type="number" id="precio" th:field="*{precio}"
+               min="0.01" step="0.01" required>
+
+        <label for="stock">Stock:</label>
+        <input type="number" id="stock" th:field="*{stock}"
+               min="0" step="1" required>
+
+        <label for="imagen">Imagen:</label>
+        <select id="imagen" th:field="*{imagen}">
+            <option value="">Sin imagen</option>
+            <option value="palomitas.jpg">Palomitas</option>
+            <option value="pepsi.jpg">Pepsi</option>
+            <option value="doritos.jpg">Doritos</option>
+        </select>
+
+        <button type="submit">Registrar producto</button>
+
+    </form>
+
+</section>
+
+
+<!-- FORMULARIO DE EDICIÓN -->
+<form th:fragment="formularioEdicionProducto"
+      id="formularioEdicionProducto"
+      class="formulario-admin"
+      th:object="${producto}"
+      th:attr="hx-post=@{/admin/kiosko/{id}/editar(id=${producto.codigoProducto})}"
+      hx-target="#Kiosko"
+      hx-swap="outerHTML">
+
+    <h3>Editar producto</h3>
+
+    <label for="nombreEdicion">Nombre:</label>
+    <input type="text" id="nombreEdicion" th:field="*{nombre}" required>
+
+    <label for="precioEdicion">Precio:</label>
+    <input type="number" id="precioEdicion" th:field="*{precio}"
+           min="0.01" step="0.01" required>
+
+    <label for="stockEdicion">Stock:</label>
+    <input type="number" id="stockEdicion" th:field="*{stock}"
+           min="0" step="1" required>
+
+    <label for="imagenEdicion">Imagen:</label>
+    <select id="imagenEdicion" th:field="*{imagen}">
+        <option value="">Sin imagen</option>
+        <option value="palomitas.jpg">Palomitas</option>
+        <option value="pepsi.jpg">Pepsi</option>
+        <option value="doritos.jpg">Doritos</option>
+    </select>
+
+    <button type="submit">Guardar cambios</button>
+
+</form>
+
+</html>

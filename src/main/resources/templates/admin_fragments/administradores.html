@@ -1,0 +1,104 @@
+<section th:fragment="administradores" id="pantallaAdminPadre">
+    <h2>Gestión de administradores</h2>
+    <p>Desde aquí puedes gestionar los administradores del sistema.</p>
+    <div id="gestionAdministradores">
+
+        <!-- MENSAJES -->
+        <div th:if="${mensaje}" class="alert alert-success"
+             th:text="${mensaje}"></div>
+
+        <div th:if="${error}" class="alert alert-danger"
+             th:text="${error}"></div>
+
+        <!-- REGISTRAR ADMINISTRADOR -->
+        <h3>Registrar administrador</h3>
+        <form th:action="@{/admin/administradores}"
+              method="post"
+              hx-post="/admin/administradores"
+              hx-target="#pantallaAdminPadre"
+              hx-swap="outerHTML">
+
+            <div class="campo-administrador">
+                <label for="nuevoUsuario">Usuario:</label>
+                <input type="text"
+                       class="form-control"
+                       id="nuevoUsuario"
+                       name="nuevoUsuario"
+                       required>
+            </div>
+            <div class="campo-administrador">
+                <label for="nuevaContrasena">Contraseña:</label>
+                <input type="password"
+                       class="form-control"
+                       id="nuevaContrasena"
+                       name="nuevaContrasena"
+                       inputmode="numeric"
+                       required>
+            </div>
+            <div class="campo-administrador">
+                <label for="confirmarContrasena">Confirmar contraseña:</label>
+                <input type="password"
+                       class="form-control"
+                       id="confirmarContrasena"
+                       name="confirmarContrasena"
+                       inputmode="numeric"
+                       required>
+            </div>
+            <button type="submit">
+                Registrar administrador
+            </button>
+        </form>
+
+        <!-- LISTADO -->
+        <h3>Administradores registrados</h3>
+
+        <table id="tablaAdministradores" class="table">
+            <caption>Administradores registrados</caption>
+
+            <thead>
+            <tr>
+                <th>Usuario</th>
+                <th>Rol</th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <tr th:if="${#lists.isEmpty(administradores)}">
+                <td colspan="3">No hay administradores registrados.</td>
+            </tr>
+
+            <tr th:each="administrador : ${administradores}">
+
+                <td th:text="${administrador.usuario}"></td>
+
+                <td>ADMINISTRADOR</td>
+
+                <td>
+                    <!-- No permitir eliminar al usuario de la sesión -->
+                    <form th:if="${administrador.usuario != usuarioActual}"
+                          th:action="@{/admin/administradores/{usuario}/eliminar(usuario=${administrador.usuario})}"
+                          method="post"
+                          th:hx-post="@{/admin/administradores/{usuario}/eliminar(usuario=${administrador.usuario})}"
+                          hx-target="#pantallaAdminPadre"
+                          hx-swap="outerHTML">
+
+                        <button type="submit"
+                                onclick="return confirm('¿Estás seguro de eliminar este administrador?')">
+                            Eliminar
+                        </button>
+                    </form>
+
+                    <span th:if="${administrador.usuario == usuarioActual}">
+                            Administrador principal
+                        </span>
+                </td>
+
+            </tr>
+
+            </tbody>
+        </table>
+
+    </div>
+</section>

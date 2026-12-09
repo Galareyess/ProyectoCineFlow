@@ -13,53 +13,72 @@
     <!-- Estilos administrativos -->
     <link rel="stylesheet" th:href="@{/administracion/css/administracion.css}">
 </head>
+
 <body>
+
 <main>
     <section id="seccionAdministracion">
+
         <div class="panel">
+
             <!-- MENÚ LATERAL -->
             <aside>
+
                 <header>
                     <h1>
                         <span class="logo-cine">Cine</span>
                         <span class="logo-flow">Flow</span>
                     </h1>
                 </header>
+
                 <header>
                     <h2>Bienvenido al panel de administración</h2>
                     <p>Selecciona una sección del menú para comenzar a trabajar.</p>
                 </header>
+
                 <nav>
+
+                    <!-- PELÍCULAS -->
                     <button type="button"
                             hx-get="/admin/peliculas"
                             hx-target="#contenidoPrincipal"
                             hx-swap="innerHTML">
                         Películas
                     </button>
+
+                    <!-- SALAS Y BUTACAS -->
                     <button type="button"
                             hx-get="/admin/salas"
                             hx-target="#contenidoPrincipal"
                             hx-swap="innerHTML">
                         Salas/Butacas
                     </button>
+
+                    <!-- CARTELERA -->
                     <button type="button"
                             hx-get="/admin/cartelera"
                             hx-target="#contenidoPrincipal"
                             hx-swap="innerHTML">
                         Cartelera
                     </button>
+
+                    <!-- KIOSKO -->
                     <button type="button"
                             hx-get="/admin/kiosko"
                             hx-target="#contenidoPrincipal"
                             hx-swap="innerHTML">
                         Kiosko
                     </button>
+
+                    <!-- INICIO -->
                     <button type="button"
                             hx-get="/admin/inicio"
                             hx-target="#contenidoPrincipal"
                             hx-swap="innerHTML">
                         Inicio
                     </button>
+
+                    <!-- ADMINISTRADORES: SOLO ADMIN_PADRE -->
                     <button type="button"
                             th:if="${rolUsuario == 'ADMIN_PADRE'}"
                             hx-get="/admin/administradores"
@@ -73,6 +92,8 @@
             <!-- CONTENIDO PRINCIPAL -->
             <div class="contenidoPrincipal">
                 <header class="encabezado-contenido">
+
+                    <!-- CERRAR SESIÓN -->
                     <form th:action="@{/cuenta/salir}" method="post">
                         <button type="submit">
                             Cerrar sesión
@@ -80,9 +101,10 @@
                     </form>
                 </header>
 
-                <!-- Aquí se cargarán los módulos -->
+                <!-- CONTENIDO DINÁMICO -->
                 <div id="contenidoPrincipal">
-                    <section th:replace="~{admin_fragments/inicio :: inicio}"></section>
+                    <section th:replace="~{admin_fragments/inicio :: inicio}">
+                    </section>
                 </div>
             </div>
         </div>
@@ -91,6 +113,5 @@
 
 <!-- HTMX -->
 <script th:src="@{/js/htmx.min.js}"></script>
-
 </body>
 </html>

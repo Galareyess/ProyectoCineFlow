@@ -34,4 +34,8 @@ final class SesionWeb {
     static boolean esAdministrador(HttpSession session) {
         return esAdmin(session) || esAdminPadre(session);
     }
+
+    static String rol(HttpSession session) {
+        return (String) session.getAttribute(TIPO);
+    }
 }
