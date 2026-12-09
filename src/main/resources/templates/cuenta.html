@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<!-- GET /cuenta (CuentaWebController)  ->  Model:
+       sin sesión: errorLogin, errorRegistro, mensajeRegistro (opcionales)
+       con sesión: reservas (List<Reserva>)
+     (usuarioActual lo agrega el @ControllerAdvice) -->
+<head th:replace="~{fragments/layout :: head('Mi cuenta', ~{::link})}">
+    <link rel="stylesheet" th:href="@{/css/paginas/cuenta.css}">
+</head>
+
+<body>
+
+    <header th:replace="~{fragments/layout :: header('cuenta')}"></header>
+
+    <main class="container mt-4">
+
+        <!-- ===== Se ve si NO hay sesión iniciada =====
+             Login y registro son formularios comunes (sin HTMX): al enviarlos el
+             servidor guarda el usuario en la sesión y redirige a /cuenta. -->
+        <section th:if="${usuarioActual == null}" class="row g-4 justify-content-center">
+            <div class="col-12 col-md-6 col-lg-5">
+                <div class="tarjeta h-100">
+                    <h2>Iniciar sesión</h2>
+                    <!-- POST /cuenta/login  (usuario, contrasena) -->
+                    <form method="post" th:action="@{/cuenta/login}">
+                        <div class="mb-3">
+                            <label for="login-usuario" class="form-label">Usuario</label>
+                            <input type="text" id="login-usuario" name="usuario" class="form-control"
+                                   autocomplete="username" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="login-contrasena" class="form-label">Contraseña (solo números)</label>
+                            <input type="password" id="login-contrasena" name="contrasena" class="form-control"
+                                   inputmode="numeric" pattern="[0-9]{1,9}" title="Solo números (hasta 9)"
+                                   autocomplete="current-password" required>
+                        </div>
+                        <p th:if="${errorLogin}" class="mensaje-error" role="alert" th:text="${errorLogin}">Usuario o contraseña incorrectos.</p>
+                        <button type="submit" class="boton w-100">Ingresar</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-5">
+                <div class="tarjeta h-100">
+                    <h2>Crear cuenta</h2>
+                    <!-- POST /cuenta/registro  (usuario, dni, contrasena) -->
+                    <form method="post" th:action="@{/cuenta/registro}">
+                        <div class="mb-3">
+                            <label for="reg-usuario" class="form-label">Usuario</label>
+                            <input type="text" id="reg-usuario" name="usuario" class="form-control" maxlength="50" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="reg-dni" class="form-label">DNI</label>
+                            <input type="text" id="reg-dni" name="dni" class="form-control" inputmode="numeric"
+                                   pattern="[0-9]{7,8}" title="7 u 8 números, sin puntos" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="reg-contrasena" class="form-label">Contraseña (solo números)</label>
+                            <input type="password" id="reg-contrasena" name="contrasena" class="form-control"
+                                   inputmode="numeric" pattern="[0-9]{4,9}" title="Entre 4 y 9 números"
+                                   autocomplete="new-password" required>
+                        </div>
+                        <p th:if="${errorRegistro}" class="mensaje-error" role="alert" th:text="${errorRegistro}">Ese usuario ya existe.</p>
+                        <p th:if="${mensajeRegistro}" class="mensaje-ok" role="status" th:text="${mensajeRegistro}">Cuenta creada. Ya podés iniciar sesión.</p>
+                        <button type="submit" class="boton boton-secundario w-100">Registrarme</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== Se ve si HAY sesión iniciada ===== -->
+        <section th:if="${usuarioActual != null}">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                <h1 class="mb-0">Hola, <span th:text="${usuarioActual}">usuario</span></h1>
+                <!-- POST /cuenta/salir: borra la sesión y redirige al inicio -->
+                <form method="post" th:action="@{/cuenta/salir}">
+                    <button type="submit" class="boton boton-secundario">Cerrar sesión</button>
+                </form>
+            </div>
+
+            <h2>Mis compras</h2>
+            <p th:if="${#lists.isEmpty(reservas)}" class="vacio">Todavía no hiciste compras.</p>
+
+            <!-- Una tarjeta por reserva. Los totales se calculan acá con los precios guardados. -->
+            <article class="reserva" th:each="r : ${reservas}"
+                     th:with="funcion=${#lists.isEmpty(r.tickets) ? null : r.tickets[0].funcion},
+                              totalEntradas=${#lists.isEmpty(r.tickets) ? 0 : #aggregates.sum(r.tickets.![precio])},
+                              totalProductos=${#lists.isEmpty(r.detallesProducto) ? 0 : #aggregates.sum(r.detallesProducto.![precioUnitario * cantidad])}">
+                <div class="d-flex flex-wrap justify-content-between gap-2">
+                    <h3 class="mb-0" th:text="'Reserva #' + ${r.codigoReserva}">Reserva #1</h3>
+                    <span class="texto-suave" th:text="'Comprada el ' + ${#temporals.format(r.fechaCompra, 'dd/MM/yyyy')}">Comprada el 01/12/2026</span>
+                </div>
+
+                <th:block th:if="${funcion != null}">
+                    <p class="mb-1 mt-2"><strong th:text="${funcion.pelicula.nombre}">Película</strong></p>
+                    <p class="texto-suave mb-1"
+                       th:text="${#temporals.format(funcion.horario, 'dd/MM')} + ' · ' + ${#temporals.format(funcion.horario, 'HH:mm')} + ' hs · Sala ' + ${funcion.sala.numeroSala}">01/12 · 20:45 hs · Sala 1</p>
+                </th:block>
+
+                <p class="mb-1">Butacas:
+                    <th:block th:each="t, estado : ${r.tickets}"
+                              th:text="${etiquetasButacas[t.butaca.id]} + (${estado.last} ? '' : ', ')">B-11</th:block>
+                </p>
+
+                <ul th:unless="${#lists.isEmpty(r.detallesProducto)}">
+                    <li th:each="d : ${r.detallesProducto}" th:text="${d.cantidad} + ' × ' + ${d.producto.nombre}">2 × Pochoclos</li>
+                </ul>
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
+                    <span class="precio fs-5"
+                          th:text="'Total: $ ' + ${#numbers.formatDecimal(totalEntradas + totalProductos, 1, 'POINT', 0, 'COMMA')}">Total: $ 0</span>
+                    <!-- Si la función todavía no pasó, se puede cancelar.
+                         HTMX pregunta con hx-confirm, manda DELETE /cuenta/reservas/{id}
+                         y, con la respuesta vacía, la tarjeta desaparece (closest .reserva + outerHTML). -->
+                    <button class="boton boton-secundario"
+                            th:if="${funcion != null and funcion.horario.isAfter(#temporals.createNow())}"
+                            th:attr="hx-delete=@{/cuenta/reservas/{id}(id=${r.codigoReserva})}"
+                            hx-target="closest .reserva" hx-swap="outerHTML"
+                            hx-confirm="¿Seguro que querés cancelar esta reserva?">Cancelar reserva</button>
+                </div>
+            </article>
+        </section>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

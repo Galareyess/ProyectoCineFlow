@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- ===== POP-UP: INICIAR SESIÓN =====
+     GET /cuenta/modal/login devuelve este fragmento y HTMX lo pone en #modal.
+     Se cierra con la X, tocando el fondo oscuro o con Escape. -->
+<div th:fragment="modal-login" class="modal-fondo"
+     hx-on:click="if (event.target === this) this.remove()"
+     hx-on:keydown="if (event.key === 'Escape') this.remove()">
+    <div class="modal-caja" role="dialog" aria-modal="true" aria-labelledby="titulo-login">
+        <div class="modal-cabecera">
+            <h3 id="titulo-login" class="mb-0">Iniciar sesión</h3>
+            <button type="button" class="modal-cerrar" aria-label="Cerrar"
+                    hx-on:click="this.closest('.modal-fondo').remove()">&times;</button>
+        </div>
+
+        <p th:if="${mensajeRegistro}" class="mensaje-ok" role="status" th:text="${mensajeRegistro}">Cuenta creada.</p>
+
+        <!-- El resultado vuelve a #modal: si hay error, se muestra este mismo pop-up con el mensaje -->
+        <form th:attr="hx-post=@{/cuenta/login}" hx-target="#modal" hx-swap="innerHTML">
+            <div class="mb-3">
+                <label for="modal-login-usuario" class="form-label">Usuario</label>
+                <input type="text" id="modal-login-usuario" name="usuario" class="form-control"
+                       autocomplete="username" required autofocus>
+            </div>
+            <div class="mb-3">
+                <label for="modal-login-contrasena" class="form-label">Contraseña (solo números)</label>
+                <input type="password" id="modal-login-contrasena" name="contrasena" class="form-control"
+                       inputmode="numeric" pattern="[0-9]{1,9}" title="Solo números (hasta 9)"
+                       autocomplete="current-password" required>
+            </div>
+            <p th:if="${errorLogin}" class="mensaje-error" role="alert" th:text="${errorLogin}">Usuario o contraseña incorrectos.</p>
+            <button type="submit" class="boton w-100">Ingresar</button>
+        </form>
+
+        <!-- Solo visual: el backend no tiene recuperación de contraseña, así que el link no hace nada.
+             preventDefault() evita que el href="#" salte al principio de la página. -->
+        <p class="text-center mt-3 mb-1">
+            <a href="#" hx-on:click="event.preventDefault()">¿Olvidaste tu contraseña?</a>
+        </p>
+        <p class="text-center mt-1 mb-0">
+            ¿No tenés cuenta?
+            <a th:href="@{/cuenta}" th:attr="hx-get=@{/cuenta/modal/registro}"
+               hx-target="#modal" hx-swap="innerHTML">Registrate</a>
+        </p>
+    </div>
+</div>
+
+<!-- ===== POP-UP: CREAR CUENTA ===== -->
+<div th:fragment="modal-registro" class="modal-fondo"
+     hx-on:click="if (event.target === this) this.remove()"
+     hx-on:keydown="if (event.key === 'Escape') this.remove()">
+    <div class="modal-caja" role="dialog" aria-modal="true" aria-labelledby="titulo-registro">
+        <div class="modal-cabecera">
+            <h3 id="titulo-registro" class="mb-0">Crear cuenta</h3>
+            <button type="button" class="modal-cerrar" aria-label="Cerrar"
+                    hx-on:click="this.closest('.modal-fondo').remove()">&times;</button>
+        </div>
+
+        <form th:attr="hx-post=@{/cuenta/registro}" hx-target="#modal" hx-swap="innerHTML">
+            <div class="mb-3">
+                <label for="modal-reg-usuario" class="form-label">Usuario</label>
+                <input type="text" id="modal-reg-usuario" name="usuario" class="form-control"
+                       maxlength="50" required autofocus>
+            </div>
+            <div class="mb-3">
+                <label for="modal-reg-dni" class="form-label">DNI</label>
+                <input type="text" id="modal-reg-dni" name="dni" class="form-control" inputmode="numeric"
+                       pattern="[0-9]{7,8}" title="7 u 8 números, sin puntos" required>
+            </div>
+            <div class="mb-3">
+                <label for="modal-reg-contrasena" class="form-label">Contraseña (solo números)</label>
+                <input type="password" id="modal-reg-contrasena" name="contrasena" class="form-control"
+                       inputmode="numeric" pattern="[0-9]{4,9}" title="Entre 4 y 9 números"
+                       autocomplete="new-password" required>
+            </div>
+            <p th:if="${errorRegistro}" class="mensaje-error" role="alert" th:text="${errorRegistro}">Ese usuario ya existe.</p>
+            <button type="submit" class="boton w-100">Registrarme</button>
+        </form>
+
+        <p class="text-center mt-3 mb-0">
+            ¿Ya tenés cuenta?
+            <a th:href="@{/cuenta}" th:attr="hx-get=@{/cuenta/modal/login}"
+               hx-target="#modal" hx-swap="innerHTML">Iniciá sesión</a>
+        </p>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- ===== RESPUESTA DEL FORMULARIO DE CONTACTO =====
+     POST /contacto devuelve: "fragments/contacto :: gracias"
+     HTMX lo pone en #contacto-respuesta, sin recargar la página. -->
+<div th:fragment="gracias" class="tarjeta mt-3 mensaje-ok" role="status">
+    <strong th:text="'¡Gracias por escribirnos, ' + ${nombre} + '!'">¡Gracias por escribirnos!</strong>
+    Recibimos tu mensaje y te respondemos dentro de las 48 horas.
+</div>
+
+</body>
+</html>

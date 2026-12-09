@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<!-- GET /   ->  Model: estrenos (List<Pelicula>), proximasFunciones (List<Funcion>) -->
+<head th:replace="~{fragments/layout :: head('Inicio', ~{::link})}">
+    <link rel="stylesheet" th:href="@{/css/componentes/peliculas.css}">
+    <link rel="stylesheet" th:href="@{/css/paginas/inicio.css}">
+</head>
+
+<body>
+
+    <header th:replace="~{fragments/layout :: header('inicio')}"></header>
+
+    <main>
+        <section class="banner">
+            <div class="container">
+                <h1>Cine<span>Flow</span></h1>
+                <p class="fs-5">Elegí tu película, tu butaca y tu combo. Todo en un solo lugar.</p>
+                <a th:href="@{/cartelera}" class="boton mt-3">Ver cartelera</a>
+            </div>
+        </section>
+
+        <section class="container mt-5">
+            <h2>Estrenos</h2>
+            <p class="texto-suave">Las películas que llegaron esta semana.</p>
+            <div class="grilla-peliculas">
+                <th:block th:each="p : ${estrenos}"><a th:replace="~{fragments/peliculas :: tarjeta}"></a></th:block>
+            </div>
+            <p th:if="${#lists.isEmpty(estrenos)}" class="vacio">Pronto vamos a tener estrenos.</p>
+        </section>
+
+        <section class="container mt-5">
+            <h2>Próximas funciones</h2>
+            <ul class="lista-funciones">
+                <li class="funcion" th:each="f : ${proximasFunciones}">
+                    <div>
+                        <div class="funcion-hora" th:text="${#temporals.format(f.horario, 'HH:mm')}">20:45</div>
+                        <div class="texto-suave" th:text="${#temporals.format(f.horario, 'dd/MM')}">01/12</div>
+                    </div>
+                    <div class="flex-grow-1">
+                        <strong th:text="${f.pelicula.nombre}">Película</strong><br>
+                        <span class="texto-suave"
+                              th:text="'Sala ' + ${f.sala.numeroSala} + ' · ' + ${f.sala.formato} + ' · ' + (${f.esSubtitulada} ? 'Subtitulada' : 'Doblada')">Sala 1 · 2D · Subtitulada</span>
+                    </div>
+                    <a class="boton" th:href="@{/compra(funcion=${f.codigoFuncion})}">Comprar</a>
+                </li>
+            </ul>
+            <p th:if="${#lists.isEmpty(proximasFunciones)}" class="vacio">No hay funciones programadas.</p>
+        </section>
+
+        <section class="container mt-5">
+            <div class="tarjeta text-center p-5">
+                <h2>Disfrutá en CineFlow</h2>
+                <p class="texto-suave">Pochoclos, bebidas y combos para sumar a tu entrada.</p>
+                <a th:href="@{/candy}" class="boton">Ir al Candy</a>
+            </div>
+        </section>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- ===== TARJETA DE UNA PELÍCULA =====
+     Usa la variable "p" (una Pelicula). Se usa en el inicio y en la cartelera.
+     OJO: el th:each va en un th:block APARTE, porque Thymeleaf ejecuta th:replace
+     ANTES que th:each; si estuvieran juntos, "p" todavía no existiría.
+       <th:block th:each="p : ${peliculas}"><a th:replace="~{fragments/peliculas :: tarjeta}"></a></th:block> -->
+<a th:fragment="tarjeta" class="pelicula" th:href="@{/peliculas/{id}(id=${p.codigoPelicula})}">
+    <!-- genero-ACCION, genero-DRAMA...: el degradé de color sale de peliculas.css -->
+    <div class="afiche" th:classappend="'genero-' + ${p.genero}">
+        <span class="etiqueta-genero" th:text="${p.genero?.etiqueta}">Drama</span>
+        <span class="afiche-titulo" th:text="${p.nombre}">Título</span>
+        <!-- Si la película no tiene foto, se ve el degradé con el título -->
+        <img th:if="${p.imagen}" class="afiche-img" th:src="@{'/img/' + ${p.imagen}}" th:alt="${p.nombre}">
+    </div>
+    <div class="pelicula-info">
+        <p class="texto-suave" th:text="${p.duracion} + ' min'">120 min</p>
+    </div>
+</a>
+
+<!-- ===== LISTA DE LA CARTELERA =====
+     La devuelve GET /cartelera/peliculas?q=...&genero=... cuando HTMX filtra.
+     El controller retorna: "fragments/peliculas :: lista" -->
+<th:block th:fragment="lista">
+    <th:block th:each="p : ${peliculas}"><a th:replace="~{fragments/peliculas :: tarjeta}"></a></th:block>
+    <p th:if="${#lists.isEmpty(peliculas)}" class="vacio">No hay películas para ese filtro.</p>
+</th:block>
+
+</body>
+</html>

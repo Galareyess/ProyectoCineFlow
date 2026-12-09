@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<!-- GET /contacto  ->  no necesita nada en el Model -->
+<head th:replace="~{fragments/layout :: head('Contacto', ~{::link})}">
+    <link rel="stylesheet" th:href="@{/css/paginas/contacto.css}">
+</head>
+
+<body>
+
+    <header th:replace="~{fragments/layout :: header('contacto')}"></header>
+
+    <main class="container mt-4" style="max-width: 800px;">
+        <h1>Contactanos</h1>
+
+        <div class="tarjeta datos-contacto mb-4">
+            <p><strong>Email:</strong> contacto@cineflow.com</p>
+            <p><strong>WhatsApp:</strong> <a href="https://wa.me/5491155551234" target="_blank" rel="noopener">+54 9 11 5555 1234</a></p>
+            <p><strong>Dirección:</strong>
+                <a href="https://maps.google.com/?q=Av.%20Rivadavia%204821,%20CABA,%20Argentina" target="_blank" rel="noopener">Av. Rivadavia 4821, CABA, Argentina</a></p>
+            <p><strong>Instagram:</strong> <a href="https://instagram.com" target="_blank" rel="noopener">@CineFlow</a></p>
+        </div>
+
+        <!-- POST /contacto con nombre, correo y mensaje.
+             HTMX valida los "required" antes de enviar, pone la respuesta
+             (fragments/contacto :: gracias) en #contacto-respuesta y,
+             si salió bien, limpia el formulario (hx-on::after-request). -->
+        <form class="tarjeta"
+              th:attr="hx-post=@{/contacto}"
+              hx-target="#contacto-respuesta"
+              hx-on::after-request="if (event.detail.successful) this.reset()">
+            <div class="mb-3">
+                <label for="nombre" class="form-label">Nombre:</label>
+                <input type="text" id="nombre" name="nombre" class="form-control" required>
+            </div>
+            <div class="mb-3">
+                <label for="correo" class="form-label">Correo electrónico:</label>
+                <input type="email" id="correo" name="correo" class="form-control" required>
+            </div>
+            <div class="mb-3">
+                <label for="mensaje-contacto" class="form-label">Mensaje:</label>
+                <textarea id="mensaje-contacto" name="mensaje" class="form-control" rows="4" required></textarea>
+            </div>
+            <button type="submit" class="boton w-100">Enviar</button>
+        </form>
+
+        <div id="contacto-respuesta" aria-live="polite"></div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

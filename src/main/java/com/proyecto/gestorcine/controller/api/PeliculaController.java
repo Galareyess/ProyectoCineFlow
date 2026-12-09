@@ -1,4 +1,4 @@
-package com.proyecto.gestorcine.controller;
+package com.proyecto.gestorcine.controller.api;
 
 import com.proyecto.gestorcine.entity.Pelicula;
 import com.proyecto.gestorcine.service.PeliculaService;

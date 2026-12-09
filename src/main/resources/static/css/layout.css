@@ -1,0 +1,189 @@
+/* =========================================================
+   layout.css - Header (con menú hamburguesa) y footer
+   Lo usan todas las páginas a través de fragments/layout.html
+   ========================================================= */
+
+/* ---------- Header ---------- */
+header {
+    background-color: #000;
+    padding: 12px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;          /* queda pegado arriba al scrollear */
+    top: 0;
+    z-index: 900;
+    border-bottom: 2px solid var(--primario);
+}
+
+.logo {
+    font-family: "Bebas Neue", sans-serif;
+    font-size: 2rem;
+    color: var(--texto);
+    text-decoration: none;
+    letter-spacing: 2px;
+}
+
+.logo span {
+    color: var(--primario);
+}
+
+.logo:hover {
+    color: var(--texto);
+}
+
+/* ---------- Menú ---------- */
+.menu-toggle {
+    display: none;             /* el checkbox está oculto, lo maneja el label ☰ */
+}
+
+.menu-icon {
+    display: none;
+    font-size: 30px;
+    cursor: pointer;
+    color: white;
+    margin: 0;
+}
+
+.menu ul {
+    list-style: none;
+    display: flex;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+}
+
+.menu a {
+    color: var(--texto);
+    text-decoration: none;
+    padding: 8px 12px;
+    border-radius: 6px;
+    display: block;
+    transition: background-color 0.2s;
+}
+
+.menu a:hover {
+    background-color: var(--fondo-3);
+}
+
+.menu a:focus-visible {
+    outline: 2px solid var(--dorado);
+    outline-offset: 2px;
+}
+
+/* la página actual se marca con la clase "activo" (la pone Thymeleaf) */
+.menu a.activo {
+    background-color: var(--primario);
+}
+
+/* contador del carrito al lado de "Candy" */
+.contador {
+    background-color: var(--dorado);
+    color: #000;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 1px 7px;
+    margin-left: 4px;
+}
+
+.contador.oculto {
+    display: none;
+}
+
+/* ---------- Footer ---------- */
+footer {
+    background-color: #000;
+    color: var(--texto-suave);
+    text-align: center;
+    padding: 20px;
+    margin-top: 60px;
+    font-size: 0.9rem;
+}
+
+footer p {
+    margin: 0;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 800px) {
+    .menu-icon {
+        display: block;
+    }
+
+    .menu {
+        display: none;
+        position: absolute;
+        top: 100%;
+        right: 0;
+        background-color: #000;
+        width: 220px;
+        padding: 14px;
+        border-bottom-left-radius: var(--radio);
+    }
+
+    .menu ul {
+        flex-direction: column;
+    }
+
+    /* interruptor de abrir/cerrar el menú hamburguesa */
+    .menu-toggle:checked + .menu-icon + .menu {
+        display: block;
+    }
+}
+
+@media (max-width: 480px) {
+    header {
+        padding: 10px 16px;
+    }
+}
+
+/* ---------- Pop-up de login y registro ----------
+   .modal-fondo: la capa oscura que tapa toda la pantalla
+   .modal-caja: la tarjeta del centro con el formulario */
+.modal-fondo {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 1000;
+}
+
+.modal-caja {
+    /* El pop-up está escrito dentro del footer: estas 3 líneas evitan que
+       herede su texto centrado, gris y más chico */
+    text-align: left;
+    color: var(--texto);
+    font-size: 1rem;
+    background-color: var(--fondo-2);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+    padding: 24px;
+    width: 100%;
+    max-width: 420px;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.modal-cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.modal-cerrar {
+    background: none;
+    border: none;
+    color: var(--texto-suave);
+    font-size: 1.8rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.modal-cerrar:hover {
+    color: var(--texto);
+}

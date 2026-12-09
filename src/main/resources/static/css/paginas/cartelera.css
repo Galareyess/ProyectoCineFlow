@@ -1,0 +1,55 @@
+/* paginas/cartelera.css - Solo cartelera.html: buscador y botones de género */
+
+.filtros {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+/* ---------- Botones de género ----------
+   Cada botón es un radio button escondido + un <span> con forma de chip.
+   Así el navegador recuerda cuál está elegido sin escribir JavaScript,
+   y HTMX manda su valor (name="genero") junto con la búsqueda. */
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    border: none;
+    padding: 0;
+    margin: 0;
+}
+
+.chip input {
+    position: absolute;
+    opacity: 0;                /* invisible, pero sigue funcionando con teclado */
+    pointer-events: none;
+}
+
+.chip span {
+    display: inline-block;
+    background-color: var(--fondo-3);
+    color: var(--texto);
+    border: 1px solid #34344a;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.chip span:hover {
+    background-color: #2e2e3d;
+}
+
+/* El chip elegido se pinta de rojo */
+.chip input:checked + span {
+    background-color: var(--primario);
+    border-color: var(--primario);
+}
+
+.chip input:focus-visible + span {
+    outline: 2px solid var(--dorado);
+    outline-offset: 2px;
+}

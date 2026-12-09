@@ -1,0 +1,167 @@
+/* =========================================================
+   base.css - Lo que usan TODAS las páginas
+   Variables, tipografía, botones, tarjetas, formularios y estados.
+   Se carga en fragments/layout.html (head), así que no hay que
+   agregarlo en cada página.
+   ========================================================= */
+
+/* ---------- Variables (colores y medidas reutilizables) ----------
+   Se definen una vez en :root y se usan con var(--nombre). */
+:root {
+    color-scheme: dark;        /* controles del navegador (scroll, inputs) en oscuro */
+    --fondo: #0f0f14;          /* fondo general */
+    --fondo-2: #181821;        /* tarjetas y secciones */
+    --fondo-3: #23232f;        /* inputs y bordes */
+    --texto: #f1f1f4;
+    --texto-suave: #a7a7b5;
+    --primario: #e50914;       /* rojo cine */
+    --primario-hover: #b20710;
+    --dorado: #f5c518;         /* detalles (precios, estrellas) */
+    --libre: #3a3a4a;
+    --elegida: #f5c518;
+    --ocupada: #5a1a1e;
+    --radio: 10px;
+    --sombra: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+/* ---------- Base ---------- */
+* {
+    box-sizing: border-box;    /* el padding y el borde quedan DENTRO del ancho */
+}
+
+body {
+    background-color: var(--fondo);
+    color: var(--texto);
+    font-family: "Nunito Sans", "Segoe UI", Arial, sans-serif;
+    margin: 0;
+    min-height: 100vh;
+    display: flex;             /* flex en columna para empujar el footer abajo */
+    flex-direction: column;
+}
+
+main {
+    flex: 1;                   /* ocupa todo el espacio libre: el footer queda al fondo */
+}
+
+h1, h2, h3 {
+    font-family: "Bebas Neue", "Inter", sans-serif;
+    letter-spacing: 1px;
+}
+
+h1 { font-size: 2.6rem; }
+h2 { font-size: 2rem; }
+
+a {
+    color: var(--dorado);
+}
+
+.texto-suave {
+    color: var(--texto-suave);
+}
+
+.precio {
+    color: var(--dorado);
+    font-weight: 700;
+}
+
+/* ---------- Botones ---------- */
+.boton {
+    background-color: var(--primario);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 22px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: background-color 0.2s;
+}
+
+.boton:hover {
+    background-color: var(--primario-hover);
+    color: white;
+}
+
+.boton:disabled {
+    background-color: var(--fondo-3);
+    color: var(--texto-suave);
+    cursor: not-allowed;
+}
+
+.boton-secundario {
+    background-color: transparent;
+    color: var(--texto);
+    border: 1px solid var(--texto-suave);
+}
+
+.boton-secundario:hover {
+    background-color: var(--fondo-3);
+}
+
+.boton:focus-visible {
+    outline: 2px solid var(--dorado);
+    outline-offset: 2px;
+}
+
+/* ---------- Tarjeta genérica ---------- */
+.tarjeta {
+    background-color: var(--fondo-2);
+    border-radius: var(--radio);
+    padding: 20px;
+}
+
+/* ---------- Formularios ----------
+   Bootstrap pone inputs blancos: los oscurecemos para el tema del cine */
+.form-control {
+    background-color: var(--fondo-3);
+    border-color: #34344a;
+    color: var(--texto);
+}
+
+.form-control:focus {
+    background-color: var(--fondo-3);
+    color: var(--texto);
+    border-color: #198754;
+    box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.25);
+}
+
+.form-control::placeholder {
+    color: #77778a;
+}
+
+/* Validación nativa de HTML5: se marca en rojo solo DESPUÉS de que el
+   usuario tocó el campo (:user-invalid), no apenas carga la página */
+.form-control:user-invalid {
+    border-color: var(--primario);
+}
+
+/* ---------- Mensajes ---------- */
+.mensaje-ok {
+    color: var(--dorado);
+}
+
+.mensaje-error {
+    color: #ff8a8f;
+}
+
+/* ---------- Estados vacío y "cargando" ---------- */
+.cargando,
+.vacio {
+    text-align: center;
+    color: var(--texto-suave);
+    padding: 40px 0;
+}
+
+/* ---------- Indicador de HTMX ----------
+   Oculto normalmente. Mientras HTMX espera la respuesta, le agrega
+   la clase htmx-request al elemento y así se ve. */
+.htmx-indicator {
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.htmx-request .htmx-indicator,
+.htmx-request.htmx-indicator {
+    opacity: 1;
+}

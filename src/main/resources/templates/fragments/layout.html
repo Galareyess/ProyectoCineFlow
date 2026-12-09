@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!--
+    layout.html - Partes que se repiten en TODAS las páginas.
+    Cada página las trae con th:replace, así se escriben UNA sola vez:
+
+      <head th:replace="~{fragments/layout :: head('Cartelera', ~{::link})}">
+      <header th:replace="~{fragments/layout :: header('cartelera')}"></header>
+      <footer th:replace="~{fragments/layout :: footer}"></footer>
+-->
+
+<!-- ===== HEAD =====
+     titulo  -> texto de la pestaña ("Cartelera" queda "Cartelera | CineFlow")
+     estilos -> los <link> de CSS propios de la página (~{::link} los toma
+                del <head> de la página). Si no tiene, se pasa ~{} -->
+<head th:fragment="head(titulo, estilos)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titulo} + ' | CineFlow'">CineFlow</title>
+
+    <!-- Bootstrap: solo la grilla y utilidades (row, col, mt-4...) -->
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <!-- Fuentes: Bebas Neue (títulos), Nunito Sans (texto), Inter (números) -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700&family=Nunito+Sans:wght@400;600;700&display=swap">
+
+    <!-- CSS común a todas las páginas -->
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/layout.css}">
+
+    <!-- CSS propio de cada página (va después para poder pisar lo común) -->
+    <th:block th:replace="${estilos}"></th:block>
+
+    <!-- HTMX con defer -->
+    <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.11/dist/htmx.min.js" defer></script>
+</head>
+
+<body>
+
+    <!-- ===== HEADER =====
+         activo -> qué link del menú se pinta de rojo:
+         'inicio', 'cartelera', 'candy', 'cuenta' o 'contacto' -->
+    <header th:fragment="header(activo)">
+        <a class="logo" th:href="@{/}">Cine<span>Flow</span></a>
+
+        <!-- Menú hamburguesa: el checkbox oculto se tilda al tocar el ☰ (ver layout.css) -->
+        <input type="checkbox" id="menu-toggle" class="menu-toggle">
+        <label for="menu-toggle" class="menu-icon" aria-label="Abrir menú">☰</label>
+
+        <nav class="menu" aria-label="Menú principal">
+            <ul>
+                <li><a th:href="@{/}" th:classappend="${activo == 'inicio'} ? 'activo'">Inicio</a></li>
+                <li><a th:href="@{/cartelera}" th:classappend="${activo == 'cartelera'} ? 'activo'">Cartelera</a></li>
+                <li>
+                    <a th:href="@{/candy}" th:classappend="${activo == 'candy'} ? 'activo'">
+                        Candy <span th:replace="~{fragments/layout :: contador(false)}"></span>
+                    </a>
+                </li>
+                <li>
+                    <!-- Sin sesión: abre el pop-up con HTMX (si HTMX no cargara, el href lleva a /cuenta) -->
+                    <a th:if="${usuarioActual == null}" th:href="@{/cuenta}"
+                       th:attr="hx-get=@{/cuenta/modal/login}"
+                       hx-target="#modal" hx-swap="innerHTML"
+                       hx-on::before-request="document.getElementById('menu-toggle').checked = false"
+                       th:classappend="${activo == 'cuenta'} ? 'activo'">Iniciar sesión</a>
+                    <!-- Con sesión: va a "Mi cuenta" normal -->
+                    <a th:if="${usuarioActual != null}" th:href="@{/cuenta}"
+                       th:classappend="${activo == 'cuenta'} ? 'activo'"
+                       th:text="'Mi cuenta (' + ${usuarioActual} + ')'">Mi cuenta</a>
+                </li>
+                <li><a th:href="@{/contacto}" th:classappend="${activo == 'contacto'} ? 'activo'">Contactanos</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- ===== CONTADOR DEL CARRITO =====
+         Se usa en el header (oob = false) y en la respuesta de los botones
+         + y − del candy (oob = true): con hx-swap-oob="true" HTMX reemplaza
+         el contador del header aunque no sea el hx-target. -->
+    <span th:fragment="contador(oob)" id="contador-carrito" class="contador"
+          th:classappend="${cantidadCarrito == null or cantidadCarrito == 0} ? 'oculto'"
+          th:attr="hx-swap-oob=${oob} ? 'true' : null"
+          th:text="${cantidadCarrito} ?: 0">0</span>
+
+    <!-- ===== FOOTER ===== -->
+    <footer th:fragment="footer">
+        <p>&copy; 2026 CineFlow. Todos los derechos reservados.</p>
+        <p><a href="https://www.argentina.gob.ar/aaip/datospersonales" target="_blank" rel="noopener">Términos y Condiciones</a></p>
+        <p><a href="https://www.argentina.gob.ar/aaip/politica-de-privacidad-de-la-aaip" target="_blank" rel="noopener">Política de Privacidad</a></p>
+
+        <!-- Acá HTMX pone el pop-up de login/registro. Está vacío hasta que se abre.
+             Va en el footer porque está en todas las páginas; el pop-up se ve por encima de todo (position: fixed). -->
+        <div id="modal"></div>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,35 @@
+/* paginas/pelicula.css - Solo pelicula.html: detalle con afiche y datos */
+
+.detalle {
+    display: flex;
+    gap: 30px;
+    align-items: flex-start;
+}
+
+.detalle .afiche {
+    width: 260px;
+    flex-shrink: 0;            /* el afiche no se achica */
+    border-radius: var(--radio);
+}
+
+.datos-pelicula dt {
+    color: var(--texto-suave);
+    font-weight: normal;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+}
+
+.datos-pelicula dd {
+    margin-bottom: 12px;
+}
+
+@media (max-width: 800px) {
+    .detalle {
+        flex-direction: column;  /* el afiche arriba y los datos abajo */
+        align-items: center;
+    }
+
+    .detalle .afiche {
+        width: 200px;
+    }
+}

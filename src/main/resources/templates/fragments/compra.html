@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- ===== RESUMEN DE LA COMPRA (columna derecha) =====
+     POST /compra/resumen (recibe funcion y butacas) devuelve: "fragments/compra :: resumen"
+     Lo calcula el SERVIDOR: precio de las entradas + candy del carrito.
+     Necesita en el Model: lineas, total y cantidadButacas. -->
+<th:block th:fragment="resumen">
+    <p th:if="${cantidadButacas == 0}" class="texto-suave">Todavía no elegiste butacas.</p>
+
+    <!-- Una línea por concepto: "3 entrada(s) · C4, C5, C6", "2 × Pochoclos"... -->
+    <div class="resumen-linea" th:each="linea : ${lineas}">
+        <span>
+            <th:block th:text="${linea.descripcion}">3 entrada(s)</th:block>
+            <small th:if="${linea.detalle}" class="d-block texto-suave" th:text="${linea.detalle}">C4, C5</small>
+        </span>
+        <span th:text="'$ ' + ${#numbers.formatDecimal(linea.subtotal, 1, 'POINT', 0, 'COMMA')}">$ 0</span>
+    </div>
+
+    <p th:if="${cantidadButacas > 8}" class="mensaje-error mt-2 mb-0">Podés elegir hasta 8 butacas por compra.</p>
+
+    <div class="resumen-linea resumen-total">
+        <span>Total</span>
+        <span class="precio" th:text="'$ ' + ${#numbers.formatDecimal(total, 1, 'POINT', 0, 'COMMA')}">$ 0</span>
+    </div>
+
+    <!-- form="form-compra": este botón está afuera del formulario, pero lo envía igual -->
+    <button type="submit" form="form-compra" class="boton w-100 mt-3"
+            th:disabled="${cantidadButacas == 0 or cantidadButacas > 8}">Pagar</button>
+</th:block>
+
+<!-- ===== COMPRA CONFIRMADA =====
+     POST /compra/pagar, si salió bien, devuelve: "fragments/compra :: exito"
+     Con hx-swap-oob reemplaza TODO el <main> de la página por la confirmación,
+     y también el contador del carrito del header (que queda en 0).
+     Necesita en el Model: reserva y cantidadCarrito. -->
+<th:block th:fragment="exito">
+<main id="contenido-compra" class="container mt-4" hx-swap-oob="true">
+    <div class="tarjeta text-center p-5">
+        <h1>¡Compra confirmada!</h1>
+        <p class="fs-5">Tu número de reserva es
+            <strong class="precio fs-4" th:text="'#' + ${reserva.codigoReserva}">#1</strong>
+        </p>
+        <p class="texto-suave">Te esperamos en el cine. Podés ver el detalle en tu cuenta.</p>
+        <div class="d-flex flex-wrap justify-content-center gap-3 mt-4">
+            <a th:href="@{/cuenta}" class="boton">Ver mis compras</a>
+            <a th:href="@{/cartelera}" class="boton boton-secundario">Volver a la cartelera</a>
+        </div>
+    </div>
+</main>
+<span th:replace="~{fragments/layout :: contador(true)}"></span>
+</th:block>
+
+<!-- ===== ERROR AL PAGAR =====
+     Si el pago falla (butaca ya ocupada, más de 8, etc.), POST /compra/pagar
+     devuelve: "fragments/compra :: error"   (Model: error = el mensaje) -->
+<p th:fragment="error" class="mensaje-error mt-3 mb-0" role="alert" th:text="${error}">No se pudo completar la compra.</p>
+
+</body>
+</html>

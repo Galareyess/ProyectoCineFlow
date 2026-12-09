@@ -1,0 +1,136 @@
+/* =========================================================
+   componentes/peliculas.css - Tarjetas de películas y funciones
+   Lo usan: index.html, cartelera.html y pelicula.html
+   ========================================================= */
+
+/* ---------- Grilla de tarjetas ---------- */
+.grilla-peliculas {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 20px;
+}
+
+.pelicula {
+    background-color: var(--fondo-2);
+    border-radius: var(--radio);
+    overflow: hidden;
+    text-decoration: none;
+    color: var(--texto);
+    transition: transform 0.2s, box-shadow 0.2s;
+    display: block;
+}
+
+.pelicula:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--sombra);
+    color: var(--texto);
+}
+
+.grilla-peliculas .vacio {
+    grid-column: 1 / -1;       /* el aviso "no hay películas" ocupa todo el ancho */
+}
+
+.pelicula-info {
+    padding: 10px 14px 14px;
+}
+
+.pelicula-info p {
+    margin: 0;
+    font-size: 0.85rem;
+}
+
+/* ---------- Afiche ----------
+   Si no hay foto, el afiche se dibuja con CSS:
+   un degradé de color según el género + el título encima. */
+.afiche {
+    aspect-ratio: 2 / 3;       /* proporción de un póster de cine */
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 14px;
+    background: linear-gradient(160deg, #444, #111);
+    position: relative;
+    overflow: hidden;
+}
+
+.afiche .afiche-titulo {
+    font-family: "Bebas Neue", sans-serif;
+    font-size: 1.8rem;
+    line-height: 1;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+}
+
+/* Foto: tapa el degradé y ocupa todo el afiche */
+.afiche-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+}
+
+.etiqueta-genero {
+    background-color: rgba(0, 0, 0, 0.6);
+    color: var(--texto);
+    font-size: 0.72rem;
+    padding: 3px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.afiche .etiqueta-genero {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 2;                /* queda arriba de la foto */
+}
+
+/* Un degradé distinto por cada valor del enum Genero del back */
+.genero-ACCION          { background: linear-gradient(160deg, #e65c00, #3a0b00); }
+.genero-COMEDIA         { background: linear-gradient(160deg, #f7b733, #4a2a00); }
+.genero-DRAMA           { background: linear-gradient(160deg, #6a3093, #1a0a26); }
+.genero-TERROR          { background: linear-gradient(160deg, #8e0e00, #0a0a0a); }
+.genero-CIENCIA_FICCION { background: linear-gradient(160deg, #00b4db, #001a33); }
+.genero-ANIMACION       { background: linear-gradient(160deg, #56ab2f, #0d2a05); }
+.genero-ROMANCE         { background: linear-gradient(160deg, #ee5a8f, #3a0a1e); }
+.genero-SUSPENSO        { background: linear-gradient(160deg, #4b6584, #0b1018); }
+.genero-MUSICAL         { background: linear-gradient(160deg, #c471ed, #2a0a3a); }
+
+/* ---------- Lista de funciones ---------- */
+.lista-funciones {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.funcion {
+    background-color: var(--fondo-2);
+    border-radius: var(--radio);
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.funcion-hora {
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 480px) {
+    .grilla-peliculas {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .afiche .afiche-titulo {
+        font-size: 1.3rem;
+    }
+}
