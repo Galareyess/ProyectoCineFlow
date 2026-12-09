@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<!-- GET /cartelera  ->  Model: peliculas (List<Pelicula>) -->
+<head th:replace="~{fragments/layout :: head('Cartelera', ~{::link})}">
+    <link rel="stylesheet" th:href="@{/css/componentes/peliculas.css}">
+    <link rel="stylesheet" th:href="@{/css/paginas/cartelera.css}">
+</head>
+
+<body>
+
+    <header th:replace="~{fragments/layout :: header('cartelera')}"></header>
+
+    <main class="container mt-4">
+        <h1>Cartelera</h1>
+
+        <!-- Filtros con HTMX: el buscador y los géneros están en el MISMO formulario,
+             así cada pedido manda los dos valores juntos:
+               GET /cartelera/peliculas?q=soul&genero=ANIMACION
+             hx-trigger:
+               - keyup changed delay:500ms from:#buscar -> al dejar de escribir medio segundo
+               - change from:#generos                   -> al elegir un género
+               - submit                                 -> si aprietan Enter (no recarga)
+             La respuesta (fragments/peliculas :: lista) va a #lista-peliculas. -->
+        <form class="filtros"
+              th:attr="hx-get=@{/cartelera/peliculas}"
+              hx-trigger="submit, keyup changed delay:500ms from:#buscar, change from:#generos"
+              hx-target="#lista-peliculas"
+              hx-indicator="#cargando-cartelera">
+
+            <input type="search" id="buscar" name="q" class="form-control"
+                   placeholder="Buscar película..." aria-label="Buscar película">
+
+            <!-- Radio buttons con forma de botón (ver cartelera.css) -->
+            <fieldset id="generos" class="chips">
+                <legend class="visually-hidden">Filtrar por género</legend>
+                <label class="chip"><input type="radio" name="genero" value="" checked><span>Todas</span></label>
+                <label class="chip"><input type="radio" name="genero" value="ACCION"><span>Acción</span></label>
+                <label class="chip"><input type="radio" name="genero" value="COMEDIA"><span>Comedia</span></label>
+                <label class="chip"><input type="radio" name="genero" value="DRAMA"><span>Drama</span></label>
+                <label class="chip"><input type="radio" name="genero" value="TERROR"><span>Terror</span></label>
+                <label class="chip"><input type="radio" name="genero" value="CIENCIA_FICCION"><span>Ciencia ficción</span></label>
+                <label class="chip"><input type="radio" name="genero" value="ANIMACION"><span>Animación</span></label>
+                <label class="chip"><input type="radio" name="genero" value="ROMANCE"><span>Romance</span></label>
+                <label class="chip"><input type="radio" name="genero" value="SUSPENSO"><span>Suspenso</span></label>
+                <label class="chip"><input type="radio" name="genero" value="MUSICAL"><span>Musical</span></label>
+                <span id="cargando-cartelera" class="htmx-indicator texto-suave">Cargando...</span>
+            </fieldset>
+        </form>
+
+        <!-- Al abrir la página, Thymeleaf ya trae todas las películas -->
+        <div id="lista-peliculas" class="grilla-peliculas">
+            <th:block th:replace="~{fragments/peliculas :: lista}"></th:block>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

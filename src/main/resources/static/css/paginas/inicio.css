@@ -1,0 +1,27 @@
+/* paginas/inicio.css - Solo index.html: banner principal */
+
+.banner {
+    min-height: 60vh;
+    display: flex;
+    align-items: center;
+    text-align: center;
+    background:
+        linear-gradient(rgba(0, 0, 0, 0.55), var(--fondo)),
+        radial-gradient(circle at 30% 20%, #4a0a0e, transparent 60%),
+        radial-gradient(circle at 80% 70%, #1d1d50, transparent 55%),
+        #0b0b10;
+}
+
+.banner h1 {
+    font-size: 4rem;
+}
+
+.banner h1 span {
+    color: var(--primario);
+}
+
+@media (max-width: 800px) {
+    .banner h1 {
+        font-size: 2.8rem;
+    }
+}

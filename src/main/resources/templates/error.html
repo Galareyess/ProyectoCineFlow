@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<!-- Página de error. Spring Boot la usa sola para cualquier error (por ejemplo una URL
+     que no existe), y DatosComunesWeb la usa cuando un service tira IllegalArgumentException.
+     Model: status (404, 500...) y message (el texto del error) -->
+<head th:replace="~{fragments/layout :: head('Error', ~{})}">
+</head>
+
+<body>
+
+    <header th:replace="~{fragments/layout :: header('')}"></header>
+
+    <main class="container mt-5">
+        <div class="tarjeta text-center p-5">
+            <h1 th:text="${status == 404} ? 'No encontramos lo que buscabas' : 'Algo salió mal'">Algo salió mal</h1>
+            <p class="texto-suave" th:if="${message}" th:text="${message}">Detalle del error</p>
+            <div class="d-flex flex-wrap justify-content-center gap-3 mt-4">
+                <a th:href="@{/}" class="boton">Ir al inicio</a>
+                <a th:href="@{/cartelera}" class="boton boton-secundario">Ver cartelera</a>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

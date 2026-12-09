@@ -9,6 +9,7 @@ import com.proyecto.gestorcine.repository.SalaRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -44,4 +45,20 @@ public class CarteleraService {
     }
 
     public void delete(Integer id) { repository.deleteById(id); }
+
+    // Funciones que todavia no empezaron, ordenadas por horario
+    public List<Funcion> proximasFunciones() {
+        LocalDateTime ahora = LocalDateTime.now();
+        return repository.findAll().stream()
+                .filter(f -> f.getHorario() != null && f.getHorario().isAfter(ahora))
+                .sorted(Comparator.comparing(Funcion::getHorario))
+                .toList();
+    }
+
+    // Proximas funciones de una pelicula
+    public List<Funcion> funcionesDePelicula(Integer codigoPelicula) {
+        return proximasFunciones().stream()
+                .filter(f -> f.getPelicula().getCodigoPelicula().equals(codigoPelicula))
+                .toList();
+    }
 }

@@ -1,0 +1,14 @@
+/* paginas/cuenta.css - Solo cuenta.html: tarjetas de "Mis compras" */
+
+.reserva {
+    background-color: var(--fondo-2);
+    border-radius: var(--radio);
+    padding: 18px;
+    margin-bottom: 14px;
+    border-left: 4px solid var(--primario);
+}
+
+.reserva ul {
+    margin: 6px 0;
+    padding-left: 18px;
+}

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- ===== TARJETA DE UN PRODUCTO =====
+     Usa la variable "producto" y el Map "carrito" (codigoProducto -> cantidad).
+     Se usa en candy.html y en compra.html.
+     Los botones + y − le avisan al servidor; el servidor guarda el carrito
+     en la sesión y devuelve esta misma tarjeta actualizada. -->
+<article th:fragment="producto" class="producto"
+         th:with="cantidad=${carrito != null and carrito[producto.codigoProducto] != null ? carrito[producto.codigoProducto] : 0}">
+    <img th:if="${producto.imagen}" class="foto-producto"
+         th:src="@{'/img/' + ${producto.imagen}}" th:alt="${producto.nombre}">
+    <h3 th:text="${producto.nombre}">Pochoclos</h3>
+    <p class="precio mb-1" th:text="'$ ' + ${#numbers.formatDecimal(producto.precio, 1, 'POINT', 0, 'COMMA')}">$ 0</p>
+
+    <!-- hx-target="closest .producto": reemplaza SOLO esta tarjeta
+         hx-params="none": no manda los campos del formulario de Compra -->
+    <div class="cantidad" th:if="${producto.stock > 0}">
+        <button type="button" aria-label="Quitar uno"
+                th:attr="hx-post=@{/carrito/{id}/restar(id=${producto.codigoProducto})}"
+                hx-target="closest .producto" hx-swap="outerHTML" hx-params="none"
+                th:disabled="${cantidad == 0}">−</button>
+        <span th:text="${cantidad}">0</span>
+        <button type="button" aria-label="Agregar uno"
+                th:attr="hx-post=@{/carrito/{id}/sumar(id=${producto.codigoProducto})}"
+                hx-target="closest .producto" hx-swap="outerHTML" hx-params="none"
+                th:disabled="${cantidad >= producto.stock}">+</button>
+    </div>
+    <p th:unless="${producto.stock > 0}" class="texto-suave mt-auto mb-0">Sin stock</p>
+</article>
+
+<!-- ===== RESPUESTA DE LOS BOTONES + Y − =====
+     POST /carrito/{id}/sumar y /restar devuelven: "fragments/candy :: respuesta-carrito"
+     1. La tarjeta actualizada (va al hx-target).
+     2. El contador del header con hx-swap-oob (se actualiza "por afuera").
+     Además el controller agrega el header  HX-Trigger: carrito-actualizado
+     para que los resúmenes de Candy y Compra se recalculen solos. -->
+<th:block th:fragment="respuesta-carrito">
+    <article th:replace="~{fragments/candy :: producto}"></article>
+    <span th:replace="~{fragments/layout :: contador(true)}"></span>
+</th:block>
+
+<!-- ===== RESUMEN DEL PEDIDO (página Candy) =====
+     Escucha el evento "carrito-actualizado" y se vuelve a pedir solo.
+     GET /carrito/resumen devuelve: "fragments/candy :: resumen" -->
+<p th:fragment="resumen" id="resumen-candy" class="texto-suave mb-0"
+   th:attr="hx-get=@{/carrito/resumen}" hx-trigger="carrito-actualizado from:body" hx-swap="outerHTML">
+    <th:block th:if="${cantidadCarrito == null or cantidadCarrito == 0}">Todavía no agregaste productos.</th:block>
+    <th:block th:unless="${cantidadCarrito == null or cantidadCarrito == 0}">
+        <span th:text="${cantidadCarrito} + ' producto(s)'">2 producto(s)</span> ·
+        Total <span class="precio" th:text="'$ ' + ${#numbers.formatDecimal(totalCarrito, 1, 'POINT', 0, 'COMMA')}">$ 0</span>
+    </th:block>
+</p>
+
+</body>
+</html>

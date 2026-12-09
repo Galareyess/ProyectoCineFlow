@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<!-- GET /peliculas/{id}  ->  Model: pelicula (Pelicula, o null si no existe), funciones (List<Funcion>) -->
+<head th:replace="~{fragments/layout :: head(${pelicula != null ? pelicula.nombre : 'Película'}, ~{::link})}">
+    <link rel="stylesheet" th:href="@{/css/componentes/peliculas.css}">
+    <link rel="stylesheet" th:href="@{/css/paginas/pelicula.css}">
+</head>
+
+<body>
+
+    <header th:replace="~{fragments/layout :: header('cartelera')}"></header>
+
+    <main class="container mt-4">
+        <a th:href="@{/cartelera}" class="texto-suave">&larr; Volver a la cartelera</a>
+
+        <p th:if="${pelicula == null}" class="vacio">
+            No encontramos esa película. <a th:href="@{/cartelera}">Volver a la cartelera</a>
+        </p>
+
+        <th:block th:if="${pelicula != null}">
+            <article class="detalle mt-3">
+                <div class="afiche" th:classappend="'genero-' + ${pelicula.genero}">
+                    <span class="etiqueta-genero" th:text="${pelicula.genero?.etiqueta}">Drama</span>
+                    <span class="afiche-titulo" th:text="${pelicula.nombre}">Título</span>
+                    <img th:if="${pelicula.imagen}" class="afiche-img"
+                         th:src="@{'/img/' + ${pelicula.imagen}}" th:alt="${pelicula.nombre}">
+                </div>
+                <div>
+                    <h1 th:text="${pelicula.nombre}">Título</h1>
+                    <p class="fs-5" th:text="${pelicula.sinopsis}">Sinopsis</p>
+                    <dl class="datos-pelicula">
+                        <dt>Género</dt> <dd th:text="${pelicula.genero?.etiqueta}">Drama</dd>
+                        <dt>Duración</dt> <dd th:text="${pelicula.duracion} + ' minutos'">120 minutos</dd>
+                        <dt>Director</dt> <dd th:text="${pelicula.director}">Director</dd>
+                        <dt>Actores principales</dt> <dd th:text="${pelicula.actoresPrincipales}">Actores</dd>
+                    </dl>
+                </div>
+            </article>
+
+            <section class="mt-5">
+                <h2>Funciones</h2>
+                <ul class="lista-funciones">
+                    <li class="funcion" th:each="f : ${funciones}">
+                        <div>
+                            <div class="funcion-hora" th:text="${#temporals.format(f.horario, 'HH:mm')}">20:45</div>
+                            <div class="texto-suave" th:text="${#temporals.format(f.horario, 'dd/MM')}">01/12</div>
+                        </div>
+                        <div class="flex-grow-1">
+                            <th:block th:text="'Sala ' + ${f.sala.numeroSala} + ' · ' + ${f.sala.formato}">Sala 1 · 2D</th:block><br>
+                            <span class="texto-suave" th:text="${f.esSubtitulada} ? 'Subtitulada' : 'Doblada'">Subtitulada</span>
+                        </div>
+                        <a class="boton" th:href="@{/compra(funcion=${f.codigoFuncion})}">Comprar entradas</a>
+                    </li>
+                </ul>
+                <p th:if="${#lists.isEmpty(funciones)}" class="vacio">No hay funciones programadas para esta película.</p>
+            </section>
+        </th:block>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

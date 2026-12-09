@@ -1,0 +1,161 @@
+/* paginas/compra.css - Solo compra.html: butacas, pasos y resumen */
+
+/* ---------- Pasos 1, 2, 3 ---------- */
+.paso {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: var(--primario);
+    font-weight: 700;
+    margin-right: 8px;
+    font-family: "Inter", sans-serif;
+    font-size: 1rem;
+}
+
+/* ---------- Pantalla ---------- */
+.pantalla {
+    height: 8px;
+    background: linear-gradient(to right, transparent, #ddd, transparent);
+    border-radius: 50%;
+    margin: 0 auto 6px;
+    max-width: 420px;
+}
+
+.texto-pantalla {
+    text-align: center;
+    color: var(--texto-suave);
+    font-size: 0.8rem;
+    letter-spacing: 4px;
+    margin-bottom: 20px;
+}
+
+/* ---------- Mapa de butacas ---------- */
+.mapa-butacas {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;          /* si no entra en el celular, se scrollea de costado */
+    padding-bottom: 6px;
+}
+
+.fila-butacas {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.letra-fila {
+    width: 20px;
+    color: var(--texto-suave);
+    text-align: center;
+    font-weight: 700;
+}
+
+/* Cada butaca es un checkbox escondido + un <span> con forma de asiento.
+   Tildada = elegida, deshabilitada = ocupada. Sin JavaScript. */
+.butaca input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.butaca span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 32px;
+    border-radius: 8px 8px 4px 4px;   /* forma de asiento */
+    background-color: var(--libre);
+    color: var(--texto);
+    font-size: 0.72rem;
+    cursor: pointer;
+    transition: background-color 0.15s, transform 0.15s;
+}
+
+.butaca span:hover {
+    transform: scale(1.1);
+}
+
+.butaca input:checked + span {
+    background-color: var(--elegida);
+    color: #000;
+    font-weight: 700;
+}
+
+.butaca input:disabled + span {
+    background-color: var(--ocupada);
+    color: #8a4a4e;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.butaca input:focus-visible + span {
+    outline: 2px solid var(--dorado);
+    outline-offset: 2px;
+}
+
+/* ---------- Leyenda ---------- */
+.leyenda {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+    font-size: 0.85rem;
+    color: var(--texto-suave);
+}
+
+.leyenda span::before {
+    content: "";
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    margin-right: 6px;
+    vertical-align: -2px;
+}
+
+.leyenda .l-libre::before   { background-color: var(--libre); }
+.leyenda .l-elegida::before { background-color: var(--elegida); }
+.leyenda .l-ocupada::before { background-color: var(--ocupada); }
+
+/* ---------- Resumen (columna derecha) ---------- */
+.resumen {
+    position: sticky;
+    top: 90px;
+}
+
+.resumen-linea {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 4px 0;
+}
+
+.resumen-total {
+    border-top: 1px solid var(--fondo-3);
+    margin-top: 10px;
+    padding-top: 10px;
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 800px) {
+    .resumen {
+        position: static;
+    }
+}
+
+@media (max-width: 480px) {
+    .butaca span {
+        width: 28px;
+        height: 28px;
+        font-size: 0.65rem;
+    }
+}

@@ -8,7 +8,10 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "tickets")
+@Table(name = "tickets",                              //restriccion para q 2 personas no compren la misma butaca
+        uniqueConstraints = @UniqueConstraint(
+                name = "uk_ticket_funcion_butaca",
+                columnNames = {"funcion_id", "butaca_id"}))
 @Getter
 @Setter
 @NoArgsConstructor

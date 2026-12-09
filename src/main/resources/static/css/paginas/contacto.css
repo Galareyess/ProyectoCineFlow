@@ -1,0 +1,5 @@
+/* paginas/contacto.css - Solo contacto.html */
+
+.datos-contacto p:last-child {
+    margin-bottom: 0;
+}

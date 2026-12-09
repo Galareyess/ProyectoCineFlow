@@ -18,10 +18,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class VentaService {
-    private static final int PRECIO_ENTRADA = 5000;
+    // Publico para que el resumen de la compra (front) muestre el mismo precio
+    public static final int PRECIO_ENTRADA = 5000;
     private final ReservaRepository repository;
     private final TicketRepository ticketRepository;
     private final ButacaRepository butacaRepository;
@@ -50,6 +53,10 @@ public class VentaService {
 
     public List<Ticket> findAllTickets() { return ticketRepository.findAll(); }
 
+    public List<Reserva> reservasDeCliente(String usuario) {
+        return repository.findByClienteUsuarioOrderByFechaCompraDesc(usuario);
+    }
+
     @Transactional
     public Reserva save(Reserva reserva, DatosTarjeta tarjeta) {
         Cliente cliente = clienteRepository.findById(reserva.getCliente().getUsuario())
@@ -65,8 +72,13 @@ public class VentaService {
                     .orElseThrow(() -> new IllegalArgumentException("Funcion no encontrada."));
             Butaca butaca = butacaRepository.findById(t.getButaca().getId())
                     .orElseThrow(() -> new IllegalArgumentException("Butaca no encontrada."));
-            if (butaca.isEstado()) {
-                throw new IllegalArgumentException("La butaca " + butaca + " ya esta ocupada.");
+            // La butaca tiene que ser de la sala donde se da la función
+            if (!butaca.getSala().getNumeroSala().equals(funcion.getSala().getNumeroSala())) {
+                throw new IllegalArgumentException("La butaca " + butaca + " no pertenece a la sala de la funcion.");
+            }
+            // Ocupada = ya hay un ticket de ESTA función con esta butaca
+            if (ticketRepository.existsByFuncionCodigoFuncionAndButacaId(funcion.getCodigoFuncion(), butaca.getId())) {
+                throw new IllegalArgumentException("La butaca " + butaca + " ya esta ocupada para esta funcion.");
             }
             t.setFuncion(funcion);
             t.setButaca(butaca);
@@ -104,11 +116,6 @@ public class VentaService {
 
         Reserva guardada = repository.save(reserva);
 
-        for (Ticket t : guardada.getTickets()) {
-            t.getButaca().ocupar();
-            butacaRepository.save(t.getButaca());
-        }
-
         if (guardada.getDetallesProducto() != null) {
             for (DetalleProducto detalle : guardada.getDetallesProducto()) {
                 comboService.descontarStock(detalle.getProducto().getCodigoProducto(), detalle.getCantidad());
@@ -121,11 +128,6 @@ public class VentaService {
     @Transactional
     public void cancelar(Integer id) {
         Reserva reserva = findById(id);
-        for (Ticket t : reserva.getTickets()) {
-            Butaca butaca = t.getButaca();
-            butaca.liberar();
-            butacaRepository.save(butaca);
-        }
 
         if (reserva.getDetallesProducto() != null) {
             for (DetalleProducto detalle : reserva.getDetallesProducto()) {
@@ -134,4 +136,12 @@ public class VentaService {
         }
         repository.delete(reserva);
     }
+
+    // Ids de las butacas vendidas para una función
+    public Set<Integer> butacasOcupadas(Integer codigoFuncion) {
+        return ticketRepository.findByFuncionCodigoFuncion(codigoFuncion).stream()
+                .map(t -> t.getButaca().getId())
+                .collect(Collectors.toSet());
+    }
+
 }

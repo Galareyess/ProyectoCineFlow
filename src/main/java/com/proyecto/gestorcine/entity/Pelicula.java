@@ -41,4 +41,9 @@ public class Pelicula {
 
     @Column(name = "sinopsis", length = 2000)
     private String sinopsis;
+
+    // Nombre del archivo de la foto en src/main/resources/static/img (ej: "soul.jpeg").
+    // Puede quedar vacio: el front muestra un degradé en su lugar.
+    @Column(name = "imagen", length = 100)
+    private String imagen;
 }

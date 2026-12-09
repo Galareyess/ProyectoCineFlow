@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<!-- GET /candy  ->  Model: productos (List<Producto>)
+     (carrito, cantidadCarrito y totalCarrito los agrega el @ControllerAdvice) -->
+<head th:replace="~{fragments/layout :: head('Candy', ~{::link})}">
+    <link rel="stylesheet" th:href="@{/css/componentes/productos.css}">
+</head>
+
+<body>
+
+    <header th:replace="~{fragments/layout :: header('candy')}"></header>
+
+    <main class="container mt-4">
+        <h1>Candy</h1>
+        <p class="texto-suave">
+            Elegí lo que quieras y se suma automáticamente a tu próxima compra de entradas.
+        </p>
+
+        <div class="grilla-productos">
+            <th:block th:each="producto : ${productos}"><article th:replace="~{fragments/candy :: producto}"></article></th:block>
+        </div>
+        <p th:if="${#lists.isEmpty(productos)}" class="vacio">No hay productos cargados.</p>
+
+        <div class="tarjeta mt-5 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h2 class="mb-0">Tu pedido</h2>
+                <p th:replace="~{fragments/candy :: resumen}"></p>
+            </div>
+            <a th:href="@{/cartelera}" class="boton">Elegir película</a>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>
