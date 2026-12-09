@@ -1,0 +1,264 @@
+/* ========================================
+   ADMINISTRACION.CSS
+   Estructura general del panel administrativo
+======================================== */
+
+/* ========================================
+   VARIABLES PROPIAS DEL PANEL
+======================================== */
+
+:root {
+    --borde: #343440;
+}
+
+/* ========================================
+   ESTRUCTURA GENERAL
+======================================== */
+
+#seccionAdministracion[hidden],
+#pantallaAdminPadre[hidden],
+#contenidoPrincipal[hidden] {
+    display: none;
+}
+
+.panel {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* ========================================
+   PANEL LATERAL
+======================================== */
+
+.panel aside {
+    width: 240px;
+    flex-shrink: 0;
+    padding: 25px 15px;
+    background-color: #000;
+    border: none;
+}
+
+.panel aside header {
+    position: static;
+    display: block;
+    margin-bottom: 25px;
+    padding: 0 10px 25px;
+    background: transparent;
+    border: none;
+}
+
+/* Logo */
+
+.logo-cine {
+    color: var(--texto);
+}
+
+.logo-flow {
+    color: var(--primario);
+}
+
+/* ========================================
+   NAVEGACIÓN
+======================================== */
+
+.panel nav {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.panel nav button {
+    padding: 13px 15px;
+    border: none;
+    border-radius: 8px;
+    background-color: transparent;
+    color: var(--texto-suave);
+    font-size: 15px;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.panel nav button:hover {
+    background-color: var(--fondo-3);
+    color: var(--texto);
+}
+
+.panel nav button.activo {
+    background-color: var(--primario);
+    color: white;
+}
+
+/* ========================================
+   CONTENIDO PRINCIPAL
+======================================== */
+
+.contenidoPrincipal {
+    flex: 1;
+    min-width: 0;
+    padding: 30px;
+    background-color: var(--fondo);
+}
+
+/* Encabezado y cierre de sesión */
+
+.encabezado-contenido {
+    position: static;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    margin-bottom: 25px;
+    padding: 0;
+    background: transparent;
+    border: none;
+}
+
+#botonCerrarSesion {
+    padding: 10px 16px;
+    border: 1px solid var(--borde);
+    border-radius: 6px;
+    background-color: var(--fondo-2);
+    color: var(--texto);
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+#botonCerrarSesion:hover {
+    background-color: var(--primario);
+}
+
+/* Títulos y textos */
+
+.panel h1 {
+    margin: 0;
+    font-size: 2rem;
+}
+
+.panel h2 {
+    margin-top: 0;
+    margin-bottom: 12px;
+    font-size: 1.5rem;
+}
+
+.panel h3 {
+    margin-bottom: 12px;
+    font-size: 1.2rem;
+}
+
+#pantallaAdminPadre,
+#pantallaAdmin {
+    width: 100%;
+}
+
+#pantallaAdminPadre p,
+#pantallaAdmin p {
+    margin-bottom: 25px;
+    color: var(--texto-suave);
+    line-height: 1.5;
+}
+
+/* ========================================
+   GESTIÓN DE ADMINISTRADORES
+======================================== */
+
+#gestionAdministradores {
+    max-width: 850px;
+    padding: 25px;
+    background-color: var(--fondo-2);
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+}
+
+#gestionAdministradores h3 {
+    margin-top: 0;
+    margin-bottom: 20px;
+}
+
+/* Formulario */
+
+#formularioAdministrador {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    max-width: 450px;
+    margin-bottom: 35px;
+}
+
+.campo-administrador {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.campo-administrador label {
+    color: var(--texto-suave);
+    font-size: 14px;
+}
+
+/* Botones */
+
+#formularioAdministrador button,
+.botonEliminarAdministrador {
+    border: none;
+    border-radius: 5px;
+    background-color: var(--primario);
+    color: white;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+#formularioAdministrador button {
+    padding: 12px;
+    font-size: 14px;
+}
+
+.botonEliminarAdministrador {
+    padding: 7px 12px;
+}
+
+#formularioAdministrador button:hover,
+.botonEliminarAdministrador:hover {
+    background-color: var(--primario-hover);
+}
+
+/* Tabla de administradores */
+
+#tablaAdministradores {
+    margin-top: 15px;
+}
+
+#tablaAdministradores caption {
+    margin-bottom: 12px;
+    color: var(--texto-suave);
+    text-align: left;
+    font-size: 13px;
+}
+
+/* ========================================
+   RESPONSIVE
+======================================== */
+
+@media (max-width: 700px) {
+    .panel {
+        flex-direction: column;
+    }
+
+    .panel aside {
+        width: 100%;
+    }
+
+    .panel nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .contenidoPrincipal {
+        padding: 20px;
+    }
+
+    #gestionAdministradores {
+        padding: 15px;
+        overflow-x: auto;
+    }
+}

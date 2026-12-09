@@ -86,9 +86,15 @@ public class CuentaWebController {
             session.setAttribute(SesionWeb.USUARIO, usuario.trim());
             session.setAttribute(SesionWeb.TIPO, tipo);
             if (htmx != null) {
-                // Pop-up: HX-Refresh recarga la pagina en la que estaba, ya con la sesion iniciada
-                response.setHeader("HX-Refresh", "true");
+                if ("ADMIN".equals(tipo) || "ADMIN_PADRE".equals(tipo)) {
+                    response.setHeader("HX-Redirect", "/admin");
+                } else {
+                    response.setHeader("HX-Refresh", "true");
+                }
                 return "fragments/cuenta :: modal-login";
+            }
+            if ("ADMIN".equals(tipo) || "ADMIN_PADRE".equals(tipo)) {
+                return "redirect:/admin";
             }
             return "redirect:/cuenta";
         } catch (NumberFormatException e) {

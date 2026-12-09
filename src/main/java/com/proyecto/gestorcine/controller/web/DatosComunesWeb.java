@@ -23,6 +23,7 @@ public class DatosComunesWeb {
     @ModelAttribute
     public void datosComunes(Model model, HttpSession session) {
         model.addAttribute("usuarioActual", SesionWeb.usuario(session));
+        model.addAttribute("rolUsuario", session.getAttribute(SesionWeb.TIPO));
         carritoWeb.agregarAlModelo(model, session);
     }
 

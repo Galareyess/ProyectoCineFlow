@@ -9,9 +9,13 @@ import lombok.Setter;
 
 @Entity
 @Table(name = "butacas",
-        uniqueConstraints = @UniqueConstraint(name = "uk_butaca_sala_fila_numero",
-                columnNames = {"sala_id", "fila", "numero"}))
-@Getter @Setter @NoArgsConstructor
+        uniqueConstraints = @UniqueConstraint(
+                name = "uk_butaca_sala_fila_numero",
+                columnNames = {"sala_id", "fila", "numero"}
+        ))
+@Getter
+@Setter
+@NoArgsConstructor
 public class Butaca {
 
     @Id
@@ -34,20 +38,38 @@ public class Butaca {
     @Column(name = "estado")
     private boolean estado;
 
+    // true = uso exclusivo para personas con discapacidad
+    @Column(name = "accesible", nullable = false)
+    private boolean accesible;
+
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     public Butaca(Sala sala, char fila, int numero) {
+        this(sala, fila, numero, false);
+    }
+
+    public Butaca(Sala sala, char fila, int numero, boolean accesible) {
         this.sala = sala;
         this.fila = fila;
         this.numero = numero;
         this.estado = false;
+        this.accesible = accesible;
     }
 
-    public void ocupar()  { this.estado = true; }
-    public void liberar() { this.estado = false; }
+    public void ocupar() {
+        this.estado = true;
+    }
 
-    // Lo que ve el cliente: "A-2"
-    public String getCodigo() { return fila + "-" + numero; }
+    public void liberar() {
+        this.estado = false;
+    }
+
+    // Código visible: A-2
+    public String getCodigo() {
+        return fila + "-" + numero;
+    }
 
     @Override
-    public String toString() { return getCodigo(); }
+    public String toString() {
+        return getCodigo();
+    }
 }

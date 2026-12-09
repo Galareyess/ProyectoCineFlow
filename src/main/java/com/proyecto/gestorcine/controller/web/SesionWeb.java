@@ -22,4 +22,16 @@ final class SesionWeb {
     static boolean esCliente(HttpSession session) {
         return usuario(session) != null && "CLIENTE".equals(session.getAttribute(TIPO));
     }
+
+    static boolean esAdmin(HttpSession session) {
+        return usuario(session) != null && "ADMIN".equals(session.getAttribute(TIPO));
+    }
+
+    static boolean esAdminPadre(HttpSession session) {
+        return usuario(session) != null && "ADMIN_PADRE".equals(session.getAttribute(TIPO));
+    }
+
+    static boolean esAdministrador(HttpSession session) {
+        return esAdmin(session) || esAdminPadre(session);
+    }
 }

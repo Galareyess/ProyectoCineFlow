@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<section th:fragment="peliculas" id="Peliculas" class="activa">
+
+    <h2>Películas</h2>
+
+    <!-- TABLA DE PELÍCULAS -->
+    <div class="tabla-contenedor">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Género</th>
+                <th>Duración</th>
+                <th>Director</th>
+                <th>Actores</th>
+                <th>Sinopsis</th>
+                <th>Portada</th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
+
+            <tbody id="tablaPeliculas">
+
+            <tr th:if="${#lists.isEmpty(peliculas)}">
+                <td colspan="9">No hay películas registradas</td>
+            </tr>
+
+            <tr th:each="pelicula : ${peliculas}">
+                <td th:text="${pelicula.codigoPelicula}"></td>
+                <td th:text="${pelicula.nombre}"></td>
+                <td th:text="${pelicula.genero}"></td>
+                <td th:text="${pelicula.duracion}"></td>
+                <td th:text="${pelicula.director}"></td>
+                <td th:text="${pelicula.actoresPrincipales}"></td>
+                <td th:text="${pelicula.sinopsis}"></td>
+
+                <td>
+                    <img th:if="${pelicula.imagen != null and !pelicula.imagen.isEmpty()}"
+                         th:src="@{/img/{archivo}(archivo=${pelicula.imagen})}"
+                         th:alt="${pelicula.nombre}"
+                         width="70">
+                </td>
+
+                <td>
+                    <button type="button"
+                            th:hx-get="@{/admin/peliculas/{id}/editar(id=${pelicula.codigoPelicula})}"
+                            hx-target="#formularioPelicula"
+                            hx-swap="outerHTML">
+                        Editar
+                    </button>
+
+                    <button type="button"
+                            th:hx-post="@{/admin/peliculas/{id}/eliminar(id=${pelicula.codigoPelicula})}"
+                            hx-target="#contenidoPrincipal"
+                            hx-swap="innerHTML"
+                            hx-confirm="¿Seguro que deseas eliminar esta película?">
+                        Eliminar
+                    </button>
+                </td>
+            </tr>
+
+            </tbody>
+        </table>
+    </div>
+
+    <!-- FORMULARIO REUTILIZABLE -->
+    <div id="formularioPelicula" th:fragment="formularioEdicion">
+
+        <h3 th:text="${pelicula.codigoPelicula == null ? 'Registrar película' : 'Editar película'}">
+            Registrar película
+        </h3>
+
+        <form class="formulario-admin"
+              th:attr="hx-post=${pelicula.codigoPelicula == null ? '/admin/peliculas' : '/admin/peliculas/' + pelicula.codigoPelicula + '/editar'}"
+              th:object="${pelicula}"
+              hx-target="#contenidoPrincipal"
+              hx-swap="innerHTML">
+
+            <label for="nombre">Nombre:</label>
+            <input type="text" id="nombre" th:field="*{nombre}" required>
+
+            <label for="genero">Género:</label>
+            <select id="genero" th:field="*{genero}" required>
+                <option value="">Seleccionar género</option>
+                <option value="ACCION">ACCIÓN</option>
+                <option value="COMEDIA">COMEDIA</option>
+                <option value="DRAMA">DRAMA</option>
+                <option value="TERROR">TERROR</option>
+                <option value="CIENCIA_FICCION">CIENCIA FICCIÓN</option>
+                <option value="ANIMACION">ANIMACIÓN</option>
+                <option value="ROMANCE">ROMANCE</option>
+                <option value="SUSPENSO">SUSPENSO</option>
+                <option value="MUSICAL">MUSICAL</option>
+            </select>
+
+            <label for="duracion">Duración (minutos):</label>
+            <input type="number" id="duracion" th:field="*{duracion}" min="1" required>
+
+            <label for="director">Director:</label>
+            <input type="text" id="director" th:field="*{director}">
+
+            <label for="actoresPrincipales">Actores:</label>
+            <input type="text" id="actoresPrincipales" th:field="*{actoresPrincipales}">
+
+            <label for="sinopsis">Sinopsis:</label>
+            <textarea id="sinopsis" th:field="*{sinopsis}"></textarea>
+
+            <label for="imagen">Portada:</label>
+            <select id="imagen" th:field="*{imagen}">
+                <option value="">Seleccionar portada</option>
+                <option value="re2.jpg">Resident</option>
+                <option value="masterchef.jpg">Master Chef Healthy</option>
+                <option value="bobEsponja.jpg">Bob Esponja</option>
+                <option value="legoBatman.jpg">Lego Batman 2</option>
+                <option value="silent2.jpg">Silent Hill 2</option>
+                <option value="silent.jpg">Silent Hill f</option>
+            </select>
+
+            <button type="submit"
+                    th:text="${pelicula.codigoPelicula == null ? 'Registrar película' : 'Guardar cambios'}">
+                Registrar película
+            </button>
+
+        </form>
+    </div>
+</section>
+</html>

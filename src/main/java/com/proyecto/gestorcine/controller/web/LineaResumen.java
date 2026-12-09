@@ -17,3 +17,4 @@ public class LineaResumen {
     private final String descripcion;
     private final String detalle;
     private final BigDecimal subtotal;
+}

@@ -7,9 +7,13 @@ import com.proyecto.gestorcine.repository.AdministradorRepository;
 import com.proyecto.gestorcine.repository.ClienteRepository;
 import com.proyecto.gestorcine.repository.UsuarioRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Value;
 
 @Service
 public class UsuarioService {
+    @Value("${cineflow.admin-padre}")
+    private String usuarioAdminPadre;
+
     private final UsuarioRepository repository;
     private final ClienteRepository clienteRepository;
     private final AdministradorRepository administradorRepository;
@@ -34,13 +38,28 @@ public class UsuarioService {
         return administradorRepository.save(administrador);
     }
 
+//    public String iniciarSesion(String usuario, int contrasena) {
+//        Usuario u = repository.findById(usuario)
+//                .orElseThrow(() -> new IllegalArgumentException("Usuario o contrasena incorrectos."));
+//        if (u.getContrasena() != contrasena) {
+//            throw new IllegalArgumentException("Usuario o contrasena incorrectos.");
+//        }
+//        return (u instanceof Administrador) ? "ADMIN" : "CLIENTE";
+//    }
+
     public String iniciarSesion(String usuario, int contrasena) {
         Usuario u = repository.findById(usuario)
                 .orElseThrow(() -> new IllegalArgumentException("Usuario o contrasena incorrectos."));
         if (u.getContrasena() != contrasena) {
             throw new IllegalArgumentException("Usuario o contrasena incorrectos.");
         }
-        return (u instanceof Administrador) ? "ADMIN" : "CLIENTE";
+        if (u instanceof Administrador) {
+            if (u.getUsuario().equals(usuarioAdminPadre)) {
+                return "ADMIN_PADRE";
+            }
+            return "ADMIN";
+        }
+        return "CLIENTE";
     }
 
     public Cliente findClienteById(String usuario) {

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<section th:fragment="salas-butacas" id="Salas-butacas">
+
+    <h2>Administración de salas y butacas</h2>
+
+    <!-- ========================= -->
+    <!-- SECCIÓN SALAS             -->
+    <!-- ========================= -->
+
+    <section id="seccionSalas">
+
+        <h3>Salas registradas</h3>
+
+        <div class="tabla-contenedor">
+            <table>
+                <thead>
+                <tr>
+                    <th>Número</th>
+                    <th>Capacidad</th>
+                    <th>Lleno</th>
+                    <th>Formato</th>
+                    <th>Acciones</th>
+                </tr>
+                </thead>
+
+                <tbody id="tablaSalas">
+
+                <tr th:if="${#lists.isEmpty(salas)}">
+                    <td colspan="5">No hay salas registradas</td>
+                </tr>
+
+                <tr th:each="sala : ${salas}">
+                    <td th:text="${sala.numeroSala}"></td>
+                    <td th:text="${sala.capacidad}"></td>
+                    <td th:text="${sala.estado ? 'Sí' : 'No'}"></td>
+                    <td th:text="${sala.formato}"></td>
+
+                    <td>
+                        <button type="button"
+                                th:hx-get="@{/admin/salas/{id}/editar(id=${sala.numeroSala})}"
+                                hx-target="#formularioSala"
+                                hx-swap="outerHTML">
+                            Editar
+                        </button>
+
+                        <button type="button"
+                                th:hx-post="@{/admin/salas/{id}/eliminar(id=${sala.numeroSala})}"
+                                hx-target="#contenidoPrincipal"
+                                hx-swap="innerHTML"
+                                hx-confirm="¿Seguro que deseas eliminar esta sala y sus butacas?">
+                            Eliminar
+                        </button>
+                    </td>
+                </tr>
+
+                </tbody>
+            </table>
+        </div>
+
+        <!-- FORMULARIO DE SALA -->
+
+        <div id="formularioSala" th:fragment="formularioSala">
+
+            <h3 th:text="${sala.numeroSala == null ? 'Registrar sala' : 'Editar sala'}">
+                Registrar sala
+            </h3>
+
+            <form class="formulario-admin"
+                  th:object="${sala}"
+                  th:attr="hx-post=${sala.numeroSala == null ? '/admin/salas' : '/admin/salas/' + sala.numeroSala + '/editar'}"
+                  hx-target="#contenidoPrincipal"
+                  hx-swap="innerHTML">
+
+                <label for="numeroSala">Número de sala:</label>
+
+                <input type="number"
+                       id="numeroSala"
+                       th:field="*{numeroSala}"
+                       min="1"
+                       required
+                       th:readonly="${sala.numeroSala != null}">
+
+                <label for="formato">Formato:</label>
+
+                <select id="formato" th:field="*{formato}" required>
+                    <option value="">Seleccionar formato</option>
+                    <option value="2D">2D</option>
+                    <option value="3D">3D</option>
+                    <option value="4D">4D</option>
+                </select>
+
+                <!-- Capacidad solamente al crear -->
+
+                <div th:if="${sala.numeroSala == null}">
+                    <label for="capacidad">Capacidad:</label>
+                    <input type="number"
+                           id="capacidad"
+                           th:field="*{capacidad}"
+                           min="2"
+                           required>
+
+                    <label for="asientosPorFila">Butacas por fila:</label>
+                    <input type="number"
+                           id="asientosPorFila"
+                           name="asientosPorFila"
+                           min="1"
+                           value="10"
+                           required>
+                </div>
+
+                <div th:if="${sala.numeroSala != null}">
+                    <p>
+                        Capacidad:
+                        <strong th:text="${sala.capacidad}"></strong>
+                    </p>
+                </div>
+
+                <label for="estado">¿Sala llena?</label>
+
+                <select id="estado" th:field="*{estado}" required>
+                    <option value="false">No</option>
+                    <option value="true">Sí</option>
+                </select>
+
+                <button type="submit"
+                        th:text="${sala.numeroSala == null ? 'Crear sala' : 'Guardar cambios'}">
+                    Crear sala
+                </button>
+
+            </form>
+        </div>
+
+    </section>
+
+    <hr>
+
+    <!-- ========================= -->
+    <!-- SECCIÓN BUTACAS           -->
+    <!-- ========================= -->
+
+    <section id="seccionButacas">
+
+        <h3>Distribución de butacas</h3>
+
+        <form hx-get="/admin/salas/butacas"
+              hx-target="#contenedorButacas"
+              hx-swap="innerHTML"
+              hx-trigger="change">
+
+            <label for="seleccionarSala">Seleccionar sala:</label>
+
+            <select id="seleccionarSala"
+                    name="salaId"
+                    required>
+
+                <option value="">Seleccionar sala</option>
+
+                <option th:each="sala : ${salas}"
+                        th:value="${sala.numeroSala}"
+                        th:text="${'Sala ' + sala.numeroSala + ' - ' + sala.formato + ' (cap. ' + sala.capacidad + ')'}">
+                </option>
+
+            </select>
+
+        </form>
+
+        <!-- RESULTADO DE LA CONSULTA -->
+
+        <div id="contenedorButacas">
+
+            <p>Seleccioná una sala para consultar sus butacas.</p>
+
+        </div>
+
+    </section>
+
+</section>
+
+
+<!-- ========================= -->
+<!-- FRAGMENTO DE BUTACAS       -->
+<!-- ========================= -->
+
+<div th:fragment="listadoButacas">
+
+    <h4>
+        Butacas de la sala
+        <span th:text="${salaSeleccionada.numeroSala}"></span>
+    </h4>
+
+    <div class="referencias-butacas">
+
+        <span>
+            <span class="butaca-referencia libre"></span>
+            Libre
+        </span>
+
+        <span>
+            <span class="butaca-referencia ocupada"></span>
+            Ocupada
+        </span>
+
+        <span>
+            <span class="butaca-referencia accesible"></span>
+            Accesible ♿
+        </span>
+
+    </div>
+
+    <div class="cuadricula-butacas">
+
+        <div th:each="butaca : ${butacas}"
+             class="butaca"
+             th:classappend="${butaca.accesible ? ' accesible' : (butaca.estado ? ' ocupada' : ' libre')}">
+
+            <span th:text="${butaca.codigo}"></span>
+
+            <span th:if="${butaca.accesible}" title="Uso exclusivo para personas con discapacidad">
+                ♿
+            </span>
+
+        </div>
+
+    </div>
+
+</div>

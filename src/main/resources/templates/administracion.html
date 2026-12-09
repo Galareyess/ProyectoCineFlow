@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineFlow - Administración</title>
+
+    <!-- Bootstrap y estilos compartidos -->
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+
+    <!-- Estilos administrativos -->
+    <link rel="stylesheet" th:href="@{/administracion/css/administracion.css}">
+</head>
+<body>
+<main>
+    <section id="seccionAdministracion">
+        <div class="panel">
+            <!-- MENÚ LATERAL -->
+            <aside>
+                <header>
+                    <h1>
+                        <span class="logo-cine">Cine</span>
+                        <span class="logo-flow">Flow</span>
+                    </h1>
+                </header>
+                <header>
+                    <h2>Bienvenido al panel de administración</h2>
+                    <p>Selecciona una sección del menú para comenzar a trabajar.</p>
+                </header>
+                <nav>
+                    <button type="button"
+                            hx-get="/admin/peliculas"
+                            hx-target="#contenidoPrincipal"
+                            hx-swap="innerHTML">
+                        Películas
+                    </button>
+                    <button type="button"
+                            hx-get="/admin/salas"
+                            hx-target="#contenidoPrincipal"
+                            hx-swap="innerHTML">
+                        Salas/Butacas
+                    </button>
+                    <button type="button"
+                            hx-get="/admin/cartelera"
+                            hx-target="#contenidoPrincipal"
+                            hx-swap="innerHTML">
+                        Cartelera
+                    </button>
+                    <button type="button"
+                            hx-get="/admin/kiosko"
+                            hx-target="#contenidoPrincipal"
+                            hx-swap="innerHTML">
+                        Kiosko
+                    </button>
+                    <button type="button"
+                            hx-get="/admin/inicio"
+                            hx-target="#contenidoPrincipal"
+                            hx-swap="innerHTML">
+                        Inicio
+                    </button>
+                    <button type="button"
+                            th:if="${rolUsuario == 'ADMIN_PADRE'}"
+                            hx-get="/admin/administradores"
+                            hx-target="#contenidoPrincipal"
+                            hx-swap="innerHTML">
+                        Administradores
+                    </button>
+                </nav>
+            </aside>
+
+            <!-- CONTENIDO PRINCIPAL -->
+            <div class="contenidoPrincipal">
+                <header class="encabezado-contenido">
+                    <form th:action="@{/cuenta/salir}" method="post">
+                        <button type="submit">
+                            Cerrar sesión
+                        </button>
+                    </form>
+                </header>
+
+                <!-- Aquí se cargarán los módulos -->
+                <div id="contenidoPrincipal">
+                    <section th:replace="~{admin_fragments/inicio :: inicio}"></section>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- HTMX -->
+<script th:src="@{/js/htmx.min.js}"></script>
+
+</body>
+</html>
