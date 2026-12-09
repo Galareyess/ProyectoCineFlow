@@ -1,13 +1,11 @@
-<!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
-
 <section th:fragment="cartelera" id="Cartelera">
 
     <h2>Cartelera</h2>
 
-    <!-- Funciones registradas -->
     <section>
-        <h3>Funciones registradas</h3>
+        <h3>Funciones registradas
+            <span th:text="${#lists.size(funciones)}">0</span>
+        </h3>
 
         <div class="contenedor-funciones" id="contenedorFunciones">
 
@@ -15,25 +13,12 @@
                 No hay funciones registradas.
             </p>
 
-            <div class="tarjeta-funcion"
-                 th:each="funcion : ${funciones}">
-
+            <div class="tarjeta-funcion" th:each="funcion : ${funciones}">
                 <h3 th:text="${funcion.pelicula.nombre}">Película</h3>
 
-                <p>
-                    Función:
-                    <span th:text="${funcion.codigoFuncion}"></span>
-                </p>
-
-                <p>
-                    Sala:
-                    <span th:text="${funcion.sala.numeroSala}"></span>
-                </p>
-
-                <p>
-                    Formato:
-                    <span th:text="${funcion.sala.formato}"></span>
-                </p>
+                <p>Función: <span th:text="${funcion.codigoFuncion}"></span></p>
+                <p>Sala: <span th:text="${funcion.sala.numeroSala}"></span></p>
+                <p>Formato: <span th:text="${funcion.sala.formato}"></span></p>
 
                 <p>
                     Fecha:
@@ -45,18 +30,17 @@
                     <span th:text="${#temporals.format(funcion.horario, 'HH:mm')}"></span>
                 </p>
 
-                <p th:text="${funcion.esSubtitulada ? 'Subtitulada' : 'No subtitulada'}">
-                </p>
+                <p th:text="${funcion.esSubtitulada ? 'Subtitulada' : 'No subtitulada'}"></p>
 
-                <div class="acciones-funcion">
-                    <button type="button"
+                <div class="acciones-tabla">
+                    <button type="button" class="btn-editar"
                             th:hx-get="@{/admin/cartelera/{id}/editar(id=${funcion.codigoFuncion})}"
                             hx-target="#formularioFuncion"
                             hx-swap="outerHTML">
                         Editar
                     </button>
 
-                    <button type="button"
+                    <button type="button" class="btn-eliminar"
                             th:hx-post="@{/admin/cartelera/{id}/eliminar(id=${funcion.codigoFuncion})}"
                             hx-target="#contenidoPrincipal"
                             hx-swap="innerHTML"
@@ -64,16 +48,13 @@
                         Eliminar
                     </button>
                 </div>
-
             </div>
         </div>
     </section>
 
     <hr>
 
-    <!-- Formulario de registro y edición -->
     <div id="formularioFuncion" th:fragment="formularioFuncion">
-
         <h3 th:text="${funcion.codigoFuncion == null ? 'Registrar función' : 'Editar función'}">
             Registrar función
         </h3>
@@ -86,7 +67,6 @@
             <label for="peliculaId">Película:</label>
             <select id="peliculaId" name="peliculaId" required>
                 <option value="">Seleccionar película</option>
-
                 <option th:each="pelicula : ${peliculas}"
                         th:value="${pelicula.codigoPelicula}"
                         th:text="${pelicula.nombre}"
@@ -97,7 +77,6 @@
             <label for="salaId">Sala:</label>
             <select id="salaId" name="salaId" required>
                 <option value="">Seleccionar sala</option>
-
                 <option th:each="sala : ${salas}"
                         th:value="${sala.numeroSala}"
                         th:text="${'Sala ' + sala.numeroSala + ' - ' + sala.formato}"
@@ -106,39 +85,26 @@
             </select>
 
             <label for="fecha">Fecha:</label>
-            <input type="date"
-                   id="fecha"
-                   name="fecha"
+            <input type="date" id="fecha" name="fecha"
                    th:value="${funcion.horario != null ? #temporals.format(funcion.horario, 'yyyy-MM-dd') : ''}"
                    required>
 
             <label for="horario">Horario:</label>
-            <input type="time"
-                   id="horario"
-                   name="horario"
+            <input type="time" id="horario" name="horario"
                    th:value="${funcion.horario != null ? #temporals.format(funcion.horario, 'HH:mm') : ''}"
                    required>
 
             <label for="esSubtitulada">¿Es subtitulada?</label>
             <select id="esSubtitulada" name="esSubtitulada" required>
-                <option value="true"
-                        th:selected="${funcion.esSubtitulada}">
-                    Sí
-                </option>
-
-                <option value="false"
-                        th:selected="${!funcion.esSubtitulada}">
-                    No
-                </option>
+                <option value="true" th:selected="${funcion.esSubtitulada}">Sí</option>
+                <option value="false" th:selected="${!funcion.esSubtitulada}">No</option>
             </select>
 
             <button type="submit"
+                    th:class="${funcion.codigoFuncion == null ? 'btn-registrar' : 'btn-guardar'}"
                     th:text="${funcion.codigoFuncion == null ? 'Registrar función' : 'Guardar cambios'}">
                 Registrar función
             </button>
-
         </form>
     </div>
-
 </section>
-</html>

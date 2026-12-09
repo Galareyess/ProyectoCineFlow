@@ -31,7 +31,9 @@ public class CarteleraService {
     }
 
     public List<Funcion> findAll() {
-        return repository.findAll();
+        return repository.findAll().stream()
+                .sorted(Comparator.comparing(Funcion::getHorario))
+                .toList();
     }
 
     public Funcion findById(Integer id) {

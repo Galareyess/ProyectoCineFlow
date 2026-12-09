@@ -49,7 +49,7 @@ public class CarteleraWebAdminController {
             @RequestParam Integer salaId,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) LocalTime horario,
-            @RequestParam boolean esSubtitulada,
+            @RequestParam(defaultValue = "false") boolean esSubtitulada,
             Model model,
             HttpSession session) {
 
@@ -96,7 +96,7 @@ public class CarteleraWebAdminController {
             @RequestParam Integer salaId,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) LocalTime horario,
-            @RequestParam boolean esSubtitulada,
+            @RequestParam(defaultValue = "false") boolean esSubtitulada,
             Model model,
             HttpSession session) {
 

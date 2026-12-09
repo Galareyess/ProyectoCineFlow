@@ -1,19 +1,21 @@
 /* ========================================
    ADMINISTRACION.CSS
-   Estructura general del panel administrativo
+   Estilos generales del panel administrativo
 ======================================== */
 
-/* ========================================
-   VARIABLES PROPIAS DEL PANEL
-======================================== */
+/* VARIABLES */
 
 :root {
     --borde: #343440;
+    --color-editar: #f5c518;
+    --color-editar-hover: #d9ad00;
+    --color-eliminar: #e50914;
+    --color-eliminar-hover: #b80710;
+    --color-guardar: #ffffff;
+    --color-guardar-hover: #dedede;
 }
 
-/* ========================================
-   ESTRUCTURA GENERAL
-======================================== */
+/* ESTRUCTURA GENERAL */
 
 #seccionAdministracion[hidden],
 #pantallaAdminPadre[hidden],
@@ -26,9 +28,7 @@
     min-height: 100vh;
 }
 
-/* ========================================
-   PANEL LATERAL
-======================================== */
+/* PANEL LATERAL */
 
 .panel aside {
     width: 240px;
@@ -47,8 +47,6 @@
     border: none;
 }
 
-/* Logo */
-
 .logo-cine {
     color: var(--texto);
 }
@@ -57,9 +55,7 @@
     color: var(--primario);
 }
 
-/* ========================================
-   NAVEGACIÓN
-======================================== */
+/* NAVEGACIÓN */
 
 .panel nav {
     display: flex;
@@ -89,9 +85,7 @@
     color: white;
 }
 
-/* ========================================
-   CONTENIDO PRINCIPAL
-======================================== */
+/* CONTENIDO PRINCIPAL */
 
 .contenidoPrincipal {
     flex: 1;
@@ -99,8 +93,6 @@
     padding: 30px;
     background-color: var(--fondo);
 }
-
-/* Encabezado y cierre de sesión */
 
 .encabezado-contenido {
     position: static;
@@ -128,7 +120,7 @@
     background-color: var(--primario);
 }
 
-/* Títulos y textos */
+/* TÍTULOS Y TEXTOS */
 
 .panel h1 {
     margin: 0;
@@ -159,8 +151,43 @@
 }
 
 /* ========================================
-   GESTIÓN DE ADMINISTRADORES
+   FORMULARIOS
 ======================================== */
+
+.contenidoPrincipal input,
+.contenidoPrincipal select,
+.contenidoPrincipal textarea {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+    border: 1px solid var(--borde);
+    border-radius: 6px;
+    background-color: var(--fondo-3);
+    color: var(--texto);
+    font-size: 14px;
+}
+
+.contenidoPrincipal textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.contenidoPrincipal input:focus,
+.contenidoPrincipal select:focus,
+.contenidoPrincipal textarea:focus {
+    border-color: var(--primario);
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(229, 9, 20, 0.15);
+}
+
+.contenidoPrincipal label {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--texto-suave);
+    font-size: 14px;
+}
+
+/* Gestión de administradores */
 
 #gestionAdministradores {
     max-width: 850px;
@@ -174,8 +201,6 @@
     margin-top: 0;
     margin-bottom: 20px;
 }
-
-/* Formulario */
 
 #formularioAdministrador {
     display: flex;
@@ -192,37 +217,52 @@
 }
 
 .campo-administrador label {
+    margin-bottom: 0;
+}
+
+/* ========================================
+   TABLAS
+======================================== */
+
+/* Permite desplazamiento horizontal si la tabla
+   no entra en pantallas pequeñas. */
+
+.tabla-contenedor {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 15px;
+}
+
+.contenidoPrincipal table {
+    width: 100%;
+    margin-bottom: 20px;
+    border-collapse: collapse;
+    color: var(--texto);
+    font-size: 14px;
+}
+
+.contenidoPrincipal table th,
+.contenidoPrincipal table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--borde);
+    text-align: left;
+    vertical-align: middle;
+}
+
+.contenidoPrincipal table th {
+    background-color: var(--fondo-3);
+    color: var(--texto);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.contenidoPrincipal table td {
     color: var(--texto-suave);
-    font-size: 14px;
 }
 
-/* Botones */
-
-#formularioAdministrador button,
-.botonEliminarAdministrador {
-    border: none;
-    border-radius: 5px;
-    background-color: var(--primario);
-    color: white;
-    cursor: pointer;
-    transition: background-color 0.2s;
+.contenidoPrincipal table tbody tr:hover {
+    background-color: var(--fondo-3);
 }
-
-#formularioAdministrador button {
-    padding: 12px;
-    font-size: 14px;
-}
-
-.botonEliminarAdministrador {
-    padding: 7px 12px;
-}
-
-#formularioAdministrador button:hover,
-.botonEliminarAdministrador:hover {
-    background-color: var(--primario-hover);
-}
-
-/* Tabla de administradores */
 
 #tablaAdministradores {
     margin-top: 15px;
@@ -233,6 +273,86 @@
     color: var(--texto-suave);
     text-align: left;
     font-size: 13px;
+}
+
+/* ========================================
+   BOTONES DE ACCIÓN
+======================================== */
+
+/* Estilo general para botones dentro del contenido.
+   No afecta al menú lateral ni al cierre de sesión. */
+
+.contenidoPrincipal button {
+    min-width: 110px;
+    min-height: 36px;
+    padding: 8px 14px;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+.contenidoPrincipal button:hover {
+    transform: translateY(-1px);
+}
+
+/* Guardar / crear */
+
+.btn-guardar {
+    background-color: var(--color-guardar);
+    color: #151515;
+}
+
+.btn-guardar:hover {
+    background-color: var(--color-guardar-hover);
+}
+
+/* Editar */
+
+.btn-editar {
+    background-color: var(--color-editar);
+    color: #151515;
+}
+
+.btn-editar:hover {
+    background-color: var(--color-editar-hover);
+}
+
+/* Eliminar */
+
+.btn-eliminar,
+.botonEliminarAdministrador {
+    background-color: var(--color-eliminar);
+    color: white;
+}
+
+.btn-eliminar:hover,
+.botonEliminarAdministrador:hover {
+    background-color: var(--color-eliminar-hover);
+}
+
+/* Botones dentro de tablas */
+
+.contenidoPrincipal table td form {
+    display: inline-block;
+    margin: 2px;
+}
+
+.contenidoPrincipal table td button {
+    width: 110px;
+    min-width: 110px;
+    min-height: 36px;
+    padding: 8px 10px;
+}
+
+/* Formulario de administradores */
+
+#formularioAdministrador button {
+    width: fit-content;
+    min-width: 150px;
 }
 
 /* ========================================
@@ -259,6 +379,320 @@
 
     #gestionAdministradores {
         padding: 15px;
+    }
+
+    .tabla-contenedor {
         overflow-x: auto;
+    }
+}
+
+/* ========================================
+   TABLAS
+======================================== */
+
+.tabla-contenedor {
+    width: 100%;
+    overflow-x: auto;
+    margin: 20px 0 30px;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+}
+
+.tabla-contenedor table {
+    width: 100%;
+    min-width: 650px;
+    margin: 0;
+    border-collapse: collapse;
+    table-layout: auto;
+}
+
+.tabla-contenedor th,
+.tabla-contenedor td {
+    padding: 12px 14px;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--borde);
+}
+
+.tabla-contenedor th {
+    background-color: var(--fondo-3);
+    color: var(--texto);
+    white-space: nowrap;
+}
+
+.tabla-contenedor td {
+    color: var(--texto-suave);
+}
+
+.tabla-contenedor tr:last-child td {
+    border-bottom: none;
+}
+
+.tabla-contenedor td img {
+    display: block;
+    width: 55px;
+    height: 75px;
+    object-fit: cover;
+    border-radius: 5px;
+}
+
+/* ========================================
+   FORMULARIOS
+======================================== */
+
+.formulario-admin {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-width: 500px;
+    margin: 20px 0 35px;
+}
+
+.formulario-admin label {
+    color: var(--texto-suave);
+    font-size: 14px;
+}
+
+.formulario-admin input,
+.formulario-admin select,
+.formulario-admin textarea,
+.formulario-descontar input {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+    border: 1px solid var(--borde);
+    border-radius: 6px;
+    background-color: var(--fondo-3);
+    color: var(--texto);
+}
+
+.formulario-admin textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.formulario-admin input:focus,
+.formulario-admin select:focus,
+.formulario-admin textarea:focus {
+    outline: 2px solid var(--primario);
+    outline-offset: 1px;
+}
+
+/* ========================================
+   BOTONES
+======================================== */
+
+.btn-guardar,
+.btn-registrar,
+.btn-editar,
+.btn-eliminar,
+.btn-descontar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 110px;
+    min-height: 38px;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 6px;
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+/* Blanco: guardar y registrar */
+
+.btn-guardar,
+.btn-registrar {
+    background-color: #f1f1f1;
+    color: #181821;
+}
+
+.btn-guardar:hover,
+.btn-registrar:hover {
+    background-color: #d5d5d5;
+}
+
+/* Amarillo: editar */
+
+.btn-editar {
+    background-color: #e5b800;
+    color: #181821;
+}
+
+.btn-editar:hover {
+    background-color: #c99f00;
+}
+
+/* Rojo: eliminar */
+
+.btn-eliminar {
+    background-color: #dc3545;
+}
+
+.btn-eliminar:hover {
+    background-color: #b02a37;
+}
+
+/* Azul: descontar stock */
+
+.btn-descontar {
+    background-color: #2878c7;
+}
+
+.btn-descontar:hover {
+    background-color: #1d5f9e;
+}
+
+/* ========================================
+   ACCIONES DENTRO DE TABLAS
+======================================== */
+
+.acciones-tabla {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.acciones-tabla form {
+    margin: 0;
+}
+
+.formulario-descontar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+}
+
+.formulario-descontar input {
+    width: 90px;
+    min-width: 90px;
+    min-height: 38px;
+    padding: 6px;
+}
+
+/* ========================================
+   ADMINISTRADORES
+======================================== */
+
+#formularioAdministrador {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 450px;
+    margin-bottom: 35px;
+}
+
+#tablaAdministradores {
+    width: 100%;
+}
+
+/* ========================================
+   CERRAR SESIÓN
+======================================== */
+
+#botonCerrarSesion {
+    padding: 10px 16px;
+    border: 1px solid var(--borde);
+    border-radius: 6px;
+    background-color: var(--fondo-2);
+    color: var(--texto);
+    cursor: pointer;
+}
+
+#botonCerrarSesion:hover {
+    background-color: var(--primario);
+    color: white;
+}
+
+/* ========================================
+   FORMULARIO DE REGISTRO EN GRILLA
+======================================== */
+
+.formulario-grilla {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 30px;
+    row-gap: 22px;
+
+    width: 100%;
+    max-width: 900px;
+
+    margin: 25px 0 40px;
+    padding: 25px;
+
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    background-color: var(--fondo-2);
+    box-sizing: border-box;
+}
+
+.campo-formulario {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+}
+
+.campo-formulario label {
+    margin: 0;
+    color: var(--texto);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.formulario-grilla input,
+.formulario-grilla select,
+.formulario-grilla textarea {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+
+    border: 1px solid var(--borde);
+    border-radius: 6px;
+
+    background-color: var(--fondo-3);
+    color: var(--texto);
+
+    box-sizing: border-box;
+}
+
+.formulario-grilla textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.formulario-grilla input:focus,
+.formulario-grilla select:focus,
+.formulario-grilla textarea:focus {
+    outline: 2px solid var(--primario);
+    outline-offset: 1px;
+}
+
+.formulario-grilla .campo-completo {
+    grid-column: 1 / -1;
+}
+
+.formulario-grilla button {
+    min-width: 160px;
+    margin-top: 5px;
+}
+
+@media (max-width: 650px) {
+    .formulario-grilla {
+        grid-template-columns: 1fr;
+        padding: 18px;
+        gap: 18px;
+    }
+
+    .formulario-grilla .campo-completo {
+        grid-column: auto;
     }
 }
