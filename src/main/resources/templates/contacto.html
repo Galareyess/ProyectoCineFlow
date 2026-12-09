@@ -28,7 +28,7 @@
         <form class="tarjeta"
               th:attr="hx-post=@{/contacto}"
               hx-target="#contacto-respuesta"
-              hx-on::after-request="if (event.detail.successful) this.reset()">
+              hx-swap="innerHTML">
             <div class="mb-3">
                 <label for="nombre" class="form-label">Nombre:</label>
                 <input type="text" id="nombre" name="nombre" class="form-control" required>

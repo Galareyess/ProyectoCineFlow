@@ -1,4 +1,4 @@
-package com.proyecto.gestorcine.controller.web;
+package com.proyecto.gestorcine.controller.api;
 
 import com.proyecto.gestorcine.dto.ContactoRequest;
 import com.proyecto.gestorcine.service.EmailService;
